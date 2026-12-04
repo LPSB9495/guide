@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#821b3d">
-<title>안암 스마트 길안내 v58 · 입체 모형 지도</title>
+<title>안암 스마트 길안내 v62 · 입체 모형 지도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -763,7 +763,7 @@ function findRoom(id){const n=id&&NODES[id];if(!n||!n.room||!VF[n.f])return null
 
 /* ---------- 투영 ---------- */
 const cv=$('map'),ctx=cv.getContext('2d');
-const V={az:AZ0,el:EL0,z:0.6,mx:460,my:500,fc:0.5,FH:FH_ALL,WH:9,oy:0,anim:null,pulse:0};
+const V={az:AZ0,el:EL0,z:0.6,mx:460,my:500,fc:0.5,FH:FH_ALL,WH:6,oy:0,anim:null,pulse:0};
 const T={ca:1,sa:0,se:1,ce:0,z:1};let W=0,H=0,DPR=1;const PORTALS=[];
 function updT(){const a=V.az*D2R;T.ca=Math.cos(a);T.sa=Math.sin(a);T.se=Math.sin(V.el*D2R);T.ce=Math.cos(V.el*D2R);T.z=V.z*DPR;}
 function proj(x,y,fi){const dx=x-V.mx,dy=y-V.my;return [W/2+T.z*(T.ca*dx-T.sa*dy),H/2+V.oy*DPR+T.z*(T.se*(T.sa*dx+T.ca*dy)-T.ce*(fi-V.fc)*V.FH)];}
@@ -851,14 +851,16 @@ function drawFloor(fi,al,rp){const f=FLOORS[fi],F=VF[f];if(!F)return;
   const a=V.az*D2R,vx=Math.sin(a),vy=Math.cos(a),flat=T.ce<0.05,dest=S.toRoom&&S.toRoom.f===f?S.toRoom.ri:-1,pal=rp?MUTE:MAPC;
   ctx.globalAlpha=al;
   const tk=7*DPR*T.ce;ctx.fillStyle=MAPC.slabSide;for(const p of F.outline){poly(p,fi,0);ctx.save();ctx.translate(0,tk);ctx.fill();ctx.restore();}
-  ctx.fillStyle=MAPC.slab;ctx.strokeStyle=MAPC.edge;ctx.lineWidth=1.2*DPR;for(const p of F.outline){poly(p,fi,0);ctx.fill();ctx.stroke();}
+  ctx.fillStyle=MAPC.slab;ctx.strokeStyle=DARK?'#5b6577':'#8f99a8';ctx.lineWidth=2*DPR;for(const p of F.outline){poly(p,fi,0);ctx.fill();ctx.stroke();}
   if(al<1){for(const r of F.rooms){poly(r.p,fi,0);ctx.fillStyle=pal[r.c][0];ctx.fill();}if(rp)drawRouteFloor(rp,fi,'ghost',0.9);ctx.globalAlpha=1;return;}
   const WH=flat?0:V.WH,lx=Math.sin(a+0.9),ly=Math.cos(a+0.9);
   const wall=(w,h,col)=>{const A=P3(w.a[0],w.a[1],fi,0),B=P3(w.b[0],w.b[1],fi,0),C=P3(w.b[0],w.b[1],fi,h),E=P3(w.a[0],w.a[1],fi,h);
     ctx.fillStyle=shade(col,0.82+0.18*Math.max(0,w.nx*lx+w.ny*ly));ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.lineTo(C[0],C[1]);ctx.lineTo(E[0],E[1]);ctx.closePath();ctx.fill();ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=0.8;ctx.stroke();};
+  const isG=ri=>F.rooms[ri]&&F.rooms[ri].c==='grey';
+  F.rooms.forEach((r,ri)=>{if(ri===dest||!isG(ri))return;poly(r.p,fi,0);ctx.fillStyle=mix(pal.grey[0],MAPC.slab,DARK?0.55:0.45);ctx.fill();ctx.strokeStyle=mix(pal.grey[1],MAPC.slab,0.4);ctx.lineWidth=0.8*DPR;ctx.stroke();});
   let vis=[];
-  if(!flat){vis=F.walls.filter(w=>w.nx*vx+w.ny*vy>0).sort((p,q)=>(p.mx*vx+p.my*vy)-(q.mx*vx+q.my*vy));for(const w of vis)if(w.ri!==dest)wall(w,WH,pal[w.c][1]);}
-  ctx.lineWidth=1*DPR;F.rooms.forEach((r,ri)=>{if(ri===dest)return;poly(r.p,fi,WH);ctx.fillStyle=pal[r.c][0];ctx.fill();ctx.strokeStyle=shade(pal[r.c][1],0.96);ctx.stroke();});
+  if(!flat){vis=F.walls.filter(w=>w.nx*vx+w.ny*vy>0).sort((p,q)=>(p.mx*vx+p.my*vy)-(q.mx*vx+q.my*vy));for(const w of vis)if(w.ri!==dest&&!isG(w.ri))wall(w,WH,pal[w.c][1]);}
+  ctx.lineWidth=1*DPR;F.rooms.forEach((r,ri)=>{if(ri===dest||isG(ri))return;poly(r.p,fi,WH);ctx.fillStyle=pal[r.c][0];ctx.fill();ctx.strokeStyle=shade(pal[r.c][1],0.96);ctx.stroke();});
   if(dest>=0){const h=flat?0:V.WH*2.1;for(const w of vis)if(w.ri===dest)wall(w,h,MAPC.dest[1]);const r=F.rooms[dest];poly(r.p,fi,h);ctx.fillStyle=MAPC.dest[0];ctx.fill();ctx.strokeStyle=MAPC.destLine;ctx.lineWidth=2.2*DPR;ctx.stroke();}
   if(rp)drawRouteFloor(rp,fi,'base');   // 경로는 건물 위에 또렷하게
   ctx.globalAlpha=1;}
@@ -866,7 +868,7 @@ function drawFloor(fi,al,rp){const f=FLOORS[fi],F=VF[f];if(!F)return;
 const LABHIT={};
 function labNode(l,f){if(l.nid!==undefined)return l.nid;let b=null,bd=4;for(const k in NODES){const n=NODES[k];if(!n.dept||n.hide||n.f!==f)continue;const d=Math.hypot(n.x-l.x,n.y-l.y);if(d<bd){bd=d;b=k;}}return l.nid=b;}
 function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[fi]={t:performance.now(),a:[]};const flat=T.ce<0.05,dest=S.toRoom&&S.toRoom.f===f?S.toRoom.ri:-1,boxes=[],fs=Math.max(11.5,Math.min(16,10*V.z+4.5))*DPR*(document.body.classList.contains('big')?1.3:1);
-  const hOf=ri=>flat||ri<0?0:ri===dest?V.WH*2.1:V.WH;
+  const hOf=ri=>flat||ri<0?0:ri===dest?V.WH*2.1:(F.rooms[ri]&&F.rooms[ri].c==='grey'?0:V.WH);
   ctx.textAlign='center';ctx.textBaseline='middle';
   const items=F.labels.map(l=>{const p=P3(l.x,l.y,fi,hOf(l.ri));return {l,p,d:l.ri===dest&&dest>=0?-1:Math.hypot(p[0]-W/2,p[1]-H/2)};}).sort((a,b)=>a.d-b.d);
   const covP=(S.focus==null&&fi<FLOORS.length-1&&floorAlpha(fi+1)>0)?VF[FLOORS[fi+1]].outline.map(pl=>pl.map(([px,py])=>P3(px,py,fi+1,0))):null,tkk=7*DPR*T.ce+4*DPR;
@@ -879,7 +881,8 @@ function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[
     const F0=tryFit(sz,0);if(F0.bx[2]<0||F0.bx[0]>W||F0.bx[3]<0||F0.bx[1]>H)continue;
     let ok=isD?F0:null;if(!ok){const hh=F0.bx[3]-F0.bx[1];for(const [k,dy] of [[1,0],[1,hh*0.7],[1,-hh*0.7],[0.84,0],[0.84,hh*0.6],[0.84,-hh*0.6],[0.72,0],[0.72,hh*0.5]]){const c=tryFit(sz*k,dy);if(!hit(c.bx)){ok=c;break;}}}
     if(!ok)continue;boxes.push(ok.bx);{const id=labNode(l,f);if(id)LH.a.push({b:ok.bx,id});}ctx.font=`${wt} ${ok.s}px ${FONT}`;
-    ls.forEach((t,i)=>{const yy=ok.y+(i-(ls.length-1)/2)*ok.s*1.2;ctx.lineWidth=(hcw?5:4)*DPR;ctx.lineJoin='round';ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x,yy);ctx.fillStyle=isD?MAPC.destLine:(S.route?MAPC.sub:MAPC.txt);ctx.fillText(t,x,yy);});}
+    const badge=!isD&&!S.route&&window.isKeyLab&&isKeyLab(l,f);if(badge){const BC={opd:'#c03a66',exam:'#2563c9',care:'#6d5c99',desk:'#b7791f',fac:'#23885a'}[window.catOf?catOf(l.n):'']||'#4b5563';const b=ok.bx,pd=2*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,7*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));ctx.fillStyle=BC;ctx.globalAlpha=0.94;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5*DPR;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();}
+    ls.forEach((t,i)=>{const yy=ok.y+(i-(ls.length-1)/2)*ok.s*1.2;if(badge){ctx.fillStyle='#ffffff';ctx.fillText(t,x,yy);return;}ctx.lineWidth=(hcw?5:4)*DPR;ctx.lineJoin='round';ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x,yy);ctx.fillStyle=isD?MAPC.destLine:(S.route?MAPC.sub:MAPC.txt);ctx.fillText(t,x,yy);});}
   const small=V.z<0.7;const R=(small?9:11)*DPR*Math.min(1.35,Math.max(0.85,V.z));const IH=window.ICHIT;if(IH){IH[fi]=[];IH._fi=fi;IH._t=performance.now();}
   for(const ic of F.icons){if(small&&ic.t!=='bat')continue;const [x0,y0]=P3(ic.x,ic.y,fi,hOf(ic.ri));const S1=R*1.3;let pos=null;if(ic.t==='bat')pos=[x0,y0];else for(const [dx,dy] of [[0,0],[0,-S1*1.7],[S1*1.7,0],[-S1*1.7,0],[0,S1*1.7],[S1*1.5,-S1*1.5],[-S1*1.5,-S1*1.5]]){const x=x0+dx,y=y0+dy,bb=[x-S1,y-S1,x+S1,y+S1];if(!boxes.some(q=>!(bb[2]<q[0]||bb[0]>q[2]||bb[3]<q[1]||bb[1]>q[3]))){pos=[x,y];boxes.push(bb);break;}}if(!pos)continue;if(IH)IH._id=ic.id;icon(ic.t,pos[0],pos[1],R);}if(IH)IH._fi=null;}
 function icon(t,x,y,R){const col={ev:'#e8771e',wc:'#3d5ccc',st:'#1f9d6a',es:'#1aa3b5',info:'#d63b3b'}[t];ctx.globalAlpha=S.route?0.75:1;ctx.beginPath();if(t==='ev'){const r=R*1.08;ctx.roundRect?ctx.roundRect(x-r,y-r,2*r,2*r,r*0.32):ctx.rect(x-r,y-r,2*r,2*r);}else ctx.arc(x,y,R,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.5*DPR;ctx.strokeStyle='#fff';ctx.stroke();
@@ -1941,6 +1944,7 @@ const KEY={'1F':['권역응급','약제팀/응급약국','CU편의점','샌드�
 const nz=s=>(s||'').replace(/[\s\n]/g,'');
 const area=p=>{let a=0;for(let i=0;i<p.length;i++){const q=p[i],r=p[(i+1)%p.length];a+=q[0]*r[1]-r[0]*q[1];}return Math.abs(a/2);};
 const BIG={};for(const f of FLOORS){const F=VF[f],ar=F.rooms.map(r=>area(r.p)),srt=ar.slice().sort((a,b)=>b-a),th=srt[Math.floor(srt.length*0.35)]||0;BIG[f]=new Set(ar.map((a,i)=>a>=th?i:-1).filter(i=>i>=0));}
+window.isKeyLab=(l,f)=>{const n=nz(l.n);return (KEY[f]||[]).some(k=>n===k||(n.startsWith(k)&&!/\d$/.test(n)));};
 window.labVis=function(l,f,fi){const b=BBF[f],fw=(b[2]-b[0])*V.z*(T&&T.ce!=null?1:1);const n=nz(l.n);
   const id=labNode(l,f);if(id&&(id===S.here||id===S.to||(S.vias||[]).includes(id)))return true;
   if(fw>=900)return true;
@@ -2040,6 +2044,100 @@ render();
 <script>
 /* v57: 글꼴 로드 후 지도 다시 그리기 */
 try{document.fonts.load('600 16px "Pretendard Variable"','가나다ABC').then(()=>{try{drawGrid();}catch(e){}});}catch(e){}
+</script>
+<script>
+/* v59: 4층 수술실 위쪽 계단·엘리베이터 아이콘 삭제 */
+(function(){const F=VF['4F'];const n=F.icons.length;F.icons=F.icons.filter(ic=>!((ic.t==='ev'||ic.t==='st')&&ic.y<200&&ic.x>480&&ic.x<640));window._rm59=n-F.icons.length;})();
+</script>
+<script>
+/* v60: 환자 이용이 어렵거나 동선상 쓸모없는 계단·엘리베이터 아이콘 삭제 (길찾기 계산에 쓰이지 않는 것들) */
+(function(){const RM={"1F": [["st", 388, 219], ["st", 302, 532], ["ev", 354, 532], ["st", 579, 845]], "2F": [["ev", 641, 114], ["st", 647, 122]], "3F": [["ev", 631, 139], ["st", 638, 125], ["st", 548, 132], ["st", 573, 226]], "4F": [["st", 149, 452]]};let n=0;for(const f in RM){const F=VF[f];const b=F.icons.length;F.icons=F.icons.filter(ic=>!RM[f].some(([t,x,y])=>ic.t===t&&Math.round(ic.x)===x&&Math.round(ic.y)===y));n+=b-F.icons.length;}window._rm60=n;})();
+</script>
+<script>
+/* v61: 3층 영상의학과 위쪽 계단 삭제 */
+(function(){const F=VF['3F'];F.icons=F.icons.filter(ic=>!(ic.t==='st'&&Math.round(ic.x)===418&&Math.round(ic.y)===217));})();
+</script>
+<script>
+/* ===== v62: 처음 오신 분 순서 안내 · 나가는 길 · 기다리는 동안 · 최근 찾은 곳 ===== */
+(function(){
+const lsG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d;}catch(e){return d;}};
+const lsS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm=id=>NODES[id]?NODES[id].n:'';
+const FIRST='L2_22',WON='L2_26',PHAR='L2_24';
+const EXITS=[['G2_GATE2','🚇','안암역(지하철) 방향 · GATE 2'],['G2_GATE1','🚌','버스정류장 방향 · GATE 1']];
+
+/* ---------- 스타일 ---------- */
+const css=document.createElement('style');css.textContent=`
+.qa62{position:absolute;z-index:4;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.qa62 button{pointer-events:auto;height:34px;padding:0 11px;border:0;border-radius:11px;background:var(--card);box-shadow:var(--shadow);font-weight:800;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.qa62 button.pri{background:var(--brand);color:#fff}
+.sh62{position:fixed;inset:0;z-index:40;background:rgba(10,14,24,.45);display:flex;align-items:flex-end;justify-content:center}
+.sh62 .in{width:min(520px,100%);max-height:80vh;overflow:auto;background:var(--card,#fff);color:var(--ink);border-radius:20px 20px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:9px}
+.sh62 h3{margin:0;font-size:19px}.sh62 p{margin:0;color:var(--sub);font-size:14px;line-height:1.5}
+.sh62 .opt{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:13px 14px;font-size:16px;font-weight:800;background:var(--route-soft);color:var(--route);text-align:left}
+.sh62 .opt small{margin-left:auto;font-weight:700;color:var(--sub);font-size:13px}
+.sh62 .opt.pri{background:var(--route);color:#fff}.sh62 .opt.pri small{color:#e6eeff}
+.sh62 ol{margin:0;padding-left:20px;font-size:15px;line-height:1.7}
+.sh62 .x{border:0;background:transparent;font-weight:700;color:var(--sub);padding:8px}
+.sh62 h4{margin:6px 0 0;font-size:14px;color:var(--sub)}
+#sug .recent62 h3{margin-top:0}`;document.head.appendChild(css);
+function sheet(html,bind){const sh=document.createElement('div');sh.className='sh62';sh.innerHTML=`<div class="in" role="dialog">${html}<button type="button" class="x" data-a="x">닫기</button></div>`;
+  sh.onclick=e=>{if(e.target===sh)sh.remove();};sh.querySelector('[data-a=x]').onclick=()=>sh.remove();bind&&bind(sh);document.body.appendChild(sh);return sh;}
+
+/* ---------- 빠른 버튼 (처음 오셨어요 · 나가는 길) ---------- */
+const st=$('stage'),qa=document.createElement('div');qa.className='qa62';qa.id='qa62';st.appendChild(qa);
+function placeQA(){const e=$('escT');if(!e)return;const fb=document.querySelector('.floorsBtn,#floorBtn,#fsel');qa.style.top=(e.offsetTop+e.offsetHeight+8)+'px';qa.style.left=e.offsetLeft+'px';
+  qa.hidden=!!S.route||KIOSK&&false;}
+function renderQA(){qa.innerHTML=`<button type="button" class="pri" data-a="first">🔰 처음 오셨어요</button><button type="button" data-a="exit">🚪 나가는 길</button>`;
+  qa.querySelector('[data-a=first]').onclick=e=>{e.stopPropagation();openFirst();};qa.querySelector('[data-a=exit]').onclick=e=>{e.stopPropagation();openExit();};}
+renderQA();addEventListener('resize',placeQA);setInterval(placeQA,600);placeQA();
+
+/* 1) 처음 오신 분 순서 안내 */
+let firstPick=false;
+function openFirst(){sheet(`<h3>🔰 처음 오셨나요?</h3><p>처음 방문하시면 아래 순서로 다니시면 됩니다. 가실 <b>진료과</b>만 고르시면 전체 길을 한 번에 이어서 안내해 드립니다.</p>
+  <ol><li>${nm(FIRST)} — 접수·진료카드 만들기</li><li>진료과 — 진료 받기</li><li>${nm(WON)} — 수납</li><li>${nm(PHAR)} — 약 받기 (원외 처방이면 생략)</li></ol>
+  <button type="button" class="opt pri" data-a="go">진료과 고르기 →</button>`,sh=>{sh.querySelector('[data-a=go]').onclick=()=>{sh.remove();firstPick=true;
+    if(!S.here)toast('먼저 지금 계신 곳(출발지)을 알려 주세요');else toast('가실 진료과를 검색하거나 지도에서 눌러 주세요');
+    const q=$(S.here?'toQ':'fromQ');q&&q.focus();};});}
+const _setTo62=setTo;
+setTo=function(id,...a){if(firstPick&&S.here&&id&&id!==FIRST&&id!==WON&&id!==PHAR){firstPick=false;
+    S.vias=[FIRST,id,WON].filter(v=>v!==S.here);const r=_setTo62.call(this,PHAR,...a);try{renderVias();}catch(e){}
+    toast(`처음 오신 분 순서로 안내합니다: 창구 → ${NODES[id].n} → 수납 → 약국`);return r;}
+  return _setTo62.call(this,id,...a);};
+
+/* 2) 나가는 길 */
+function openExit(){const from=S.to&&S.route?S.to:S.here;const d=from?dists(from):null;
+  const rows=EXITS.filter(([id])=>NODES[id]).map(([id,ic,t])=>{const m=d&&d[id]!=null?(()=>{const p=plan(from,id,S.noEsc);return p?Math.round(p.filter(e=>e.type==='walk').reduce((s,e)=>s+e.cost,0)):null;})():null;return {id,ic,t,m};}).sort((a,b)=>(a.m??1e9)-(b.m??1e9));
+  sheet(`<h3>🚪 나가는 길</h3><p>${from?`${esc(NODES[from].n)}에서 가까운 출입구 순서입니다.`:'출발지를 정하면 가까운 순서로 알려 드립니다.'}</p>`+
+    rows.map((r,i)=>`<button type="button" class="opt ${i===0?'pri':''}" data-id="${r.id}">${r.ic} ${esc(r.t)}${r.m!=null?`<small>걸어서 약 ${r.m}m</small>`:''}</button>`).join('')+
+    `<p>※ 주차장·택시 승강장 안내는 위치 확인 후 추가 예정</p>`,sh=>sh.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{sh.remove();if(!from){S.vias=[];setTo(b.dataset.id);return;}
+      if(from!==S.here){S.to=null;S.vias=[];setHere(from,'map');}else S.vias=[];setTo(b.dataset.id);}));}
+
+/* 3) 기다리는 동안 (도착 단계에서) */
+const WAITC=[['wc','🚻 화장실'],['food','☕ 카페·식당'],['store','🏪 편의점'],['bat','🔋 보조배터리']];
+function nearest(from,c){let ids=[];try{ids=catIds(c);}catch(e){}const d=dists(from);let best=null,bd=1e12;for(const i of ids){if(i===from)continue;if(d[i]!=null&&d[i]<bd){bd=d[i];best=i;}}if(!best)return null;const p=plan(from,best,S.noEsc);return {id:best,m:p?Math.round(p.filter(e=>e.type==='walk').reduce((s,e)=>s+e.cost,0)):null,fl:NODES[best].f!==NODES[from].f};}
+function openWait(){const from=S.to;if(!from)return;const rows=WAITC.map(([c,t])=>({c,t,r:nearest(from,c)})).filter(x=>x.r);
+  sheet(`<h3>☕ 기다리는 동안</h3><p>${esc(NODES[from].n)} 근처에서 가장 가까운 곳입니다. 누르면 그곳까지 안내하고, 다시 돌아오는 길도 버튼 하나로 볼 수 있습니다.</p>`+
+    rows.map(x=>`<button type="button" class="opt" data-id="${x.r.id}">${x.t}${x.t.includes(NODES[x.r.id].n)?'':' · '+esc(NODES[x.r.id].n)}<small>${x.r.fl?fl(NODES[x.r.id].f)+' · ':''}${x.r.m!=null?'약 '+x.r.m+'m':''}</small></button>`).join(''),
+    sh=>sh.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{sh.remove();backTo=from;S.vias=[];S.to=null;setHere(from,'map');setTo(b.dataset.id);}));}
+let backTo=null;
+function toolsExtra(){const gt=$('gTools');if(!gt||gt.hidden||!S.steps)return;const last=S.step===S.steps.length-1;
+  if(gt.querySelector('.w62'))gt.querySelectorAll('.w62').forEach(x=>x.remove());
+  const sp=gt.querySelector('.sp');
+  if(backTo&&S.to!==backTo){const b=document.createElement('button');b.type='button';b.className='pill w62';b.style.background='var(--route)';b.style.color='#fff';b.innerHTML=`↩ ${esc(NODES[backTo].n)}(으)로 돌아가기`;b.onclick=e=>{e.stopPropagation();const t=backTo;backTo=null;const h=S.to;S.to=null;S.vias=[];setHere(h,'map');setTo(t);};gt.insertBefore(b,sp);}
+  else if(last&&!KIOSK){const b=document.createElement('button');b.type='button';b.className='pill w62';b.innerHTML='☕ 기다리는 동안';b.onclick=e=>{e.stopPropagation();openWait();};gt.insertBefore(b,sp);}}
+const _rg62=renderGuide;renderGuide=function(...a){const r=_rg62.apply(this,a);try{toolsExtra();}catch(e){}return r;};
+const _ra62=resetAll;resetAll=function(...a){backTo=null;firstPick=false;return _ra62.apply(this,a);};
+
+/* 4) 최근 찾은 곳 */
+const RK='anamNavRecent';
+const _sr62=statRoute;statRoute=function(...a){const r=_sr62.apply(this,a);if(!KIOSK&&S.to&&NODES[S.to]&&NODES[S.to].dept){const l=lsG(RK,[]).filter(x=>x!==S.to);l.unshift(S.to);lsS(RK,l.slice(0,5));}return r;};
+const _gh62=groupsHTML;groupsHTML=function(q,sel){const html=_gh62(q,sel);if((q||'').trim()||KIOSK)return html;
+  const l=lsG(RK,[]).filter(id=>NODES[id]&&!NODES[id].hide&&id!==S.here);if(!l.length)return html;
+  return `<div class="recent62"><h3>🕘 최근 찾은 곳</h3>`+l.map(id=>`<button type="button" data-id="${id}" aria-pressed="${id===sel}"><i>${DNUM[id]||''}</i><span>${NODES[id].n}</span><em class="dist">${fl(NODES[id].f)}</em></button>`).join('')+`</div>`+html;};
+})();
+
 </script>
 </body>
 </html>
