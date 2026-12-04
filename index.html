@@ -927,7 +927,7 @@ function drawRouteFloor(rp,fi,mode,ga){const all=routeRuns(rp,fi,0,rp.length-1);
 function drawFloor(fi,al,rp){const f=FLOORS[fi],F=VF[f];if(!F)return;
   const a=V.az*D2R,vx=Math.sin(a),vy=Math.cos(a),flat=T.ce<0.05,dest=S.toRoom&&S.toRoom.f===f?S.toRoom.ri:-1,pal=rp?MUTE:MAPC;
   ctx.globalAlpha=al;
-  const tk=7*DPR*T.ce;ctx.fillStyle=MAPC.slabSide;for(const p of F.outline){poly(p,fi,0);ctx.save();ctx.translate(0,tk);ctx.fill();ctx.restore();}
+  const tk=20*DPR*T.ce;ctx.fillStyle=MAPC.slabSide;for(const p of F.outline){poly(p,fi,0);for(let d=tk;d>0.5;d-=1.5*DPR){ctx.save();ctx.translate(0,d);ctx.fill();ctx.restore();}if(tk>1){ctx.save();ctx.translate(0,tk);ctx.strokeStyle=DARK?'#05070b':'#8d96a4';ctx.lineWidth=1.3*DPR;ctx.stroke();ctx.restore();}}
   ctx.fillStyle=MAPC.slab;ctx.strokeStyle=DARK?'#5b6577':'#8f99a8';ctx.lineWidth=2*DPR;for(const p of F.outline){poly(p,fi,0);ctx.fill();ctx.stroke();}
   if(al<1){for(const r of F.rooms){poly(r.p,fi,0);ctx.fillStyle=pal[r.c][0];ctx.fill();}if(rp)drawRouteFloor(rp,fi,'ghost',0.9);ctx.globalAlpha=1;return;}
   const WH=flat?0:V.WH,lx=Math.sin(a+0.9),ly=Math.cos(a+0.9);
@@ -948,7 +948,7 @@ function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[
   const hOf=ri=>flat||ri<0?0:ri===dest?V.WH*2.1:(F.rooms[ri]&&F.rooms[ri].c==='grey'?0:V.WH);
   ctx.textAlign='center';ctx.textBaseline='middle';
   const items=F.labels.map(l=>{const p=P3(l.x,l.y,fi,hOf(l.ri));return {l,p,d:l.ri===dest&&dest>=0?-1:Math.hypot(p[0]-W/2,p[1]-H/2)};}).sort((a,b)=>a.d-b.d);
-  const covP=(S.focus==null&&fi<FLOORS.length-1&&floorAlpha(fi+1)>0)?VF[FLOORS[fi+1]].outline.map(pl=>pl.map(([px,py])=>P3(px,py,fi+1,0))):null,tkk=7*DPR*T.ce+4*DPR;
+  const covP=(S.focus==null&&fi<FLOORS.length-1&&floorAlpha(fi+1)>0)?VF[FLOORS[fi+1]].outline.map(pl=>pl.map(([px,py])=>P3(px,py,fi+1,0))):null,tkk=20*DPR*T.ce+4*DPR;
   const covered=bx=>{if(!covP)return false;const pts=[[bx[0],bx[1]-tkk],[bx[2],bx[1]-tkk],[(bx[0]+bx[2])/2,bx[1]-tkk],[bx[0],bx[3]],[bx[2],bx[3]],[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2]];return pts.some(([px,py])=>covP.some(pl=>inPoly(px,py,pl)));};
   const hcw=document.body.classList.contains('hc');
   {const RB=(V.z<0.7?9:11)*DPR*Math.min(1.35,Math.max(0.85,V.z))*1.35;for(const ic of F.icons)if(ic.t==='bat'){const [bx0,by0]=P3(ic.x,ic.y,fi,0);boxes.push([bx0-RB,by0-RB,bx0+RB,by0+RB]);}}
@@ -973,7 +973,7 @@ function drawNodes(fi){
   if(S.steps){const ids=new Set();for(const s of S.steps){ids.add(s.id);if(s.to)ids.add(s.to);}
     for(const id of ids){const n=NODES[id];if(n.hide||fIdx(n.f)!==fi||id===S.here||id===S.to)continue;const [x,y]=proj(n.x,n.y,fi);ctx.beginPath();ctx.arc(x,y,4.6*DPR,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2.4*DPR;ctx.strokeStyle=MAPC.route;ctx.stroke();}return;}
   if(V.z<1.15)return;
-  for(const id in NODES){const n=NODES[id];if(n.hide||n.dept||fIdx(n.f)!==fi)continue;const [x,y]=proj(n.x,n.y,fi);ctx.beginPath();ctx.arc(x,y,3.6*DPR,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.6*DPR;ctx.strokeStyle='#7a8597';ctx.stroke();
+  for(const id in NODES){const n=NODES[id];if(n.hide||n.dept||fIdx(n.f)!==fi)continue;if(n.lift69===undefined)n.lift69=(ADJ[id]||[]).some(e=>e.type!=='walk')||/엘리베이터|에스컬레이터|호기|GATE/.test(n.nKo||n.n);if(n.lift69)continue;const [x,y]=proj(n.x,n.y,fi);ctx.beginPath();ctx.arc(x,y,3.6*DPR,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=1.6*DPR;ctx.strokeStyle='#7a8597';ctx.stroke();
     if(V.z>1.6){ctx.font=`600 ${11.5*DPR}px ${FONT}`;ctx.textAlign='left';ctx.textBaseline='middle';const t=n.n.length>12?n.n.slice(0,12)+'…':n.n;ctx.lineWidth=3*DPR;ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x+8*DPR,y);ctx.fillStyle=MAPC.txt;ctx.fillText(t,x+8*DPR,y);}}}
 function floorBadge(fi){const b=BBF[FLOORS[fi]];const cs=[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]]].map(c=>proj(c[0],c[1],fi));let p=cs[0];for(const c of cs)if(c[0]<p[0])p=c;
   const I=insets();p=[Math.max(I.left*DPR+30*DPR,Math.min(W-I.right*DPR-30*DPR,p[0])),Math.max(I.top*DPR+16*DPR,Math.min(H-I.bottom*DPR-16*DPR,p[1]))];
@@ -2230,8 +2230,8 @@ function sheet(html,bind){const sh=document.createElement('div');sh.className='s
 /* ---------- 빠른 버튼 (처음 오셨어요 · 나가는 길) ---------- */
 const st=$('stage'),qa=document.createElement('div');qa.className='qa62';qa.id='qa62';st.appendChild(qa);
 function placeQA(){const e=$('escT');if(!e)return;const fb=document.querySelector('.floorsBtn,#floorBtn,#fsel');qa.hidden=!!S.route;if(qa.hidden)return;qa.style.setProperty('--qh',e.offsetHeight+'px');const x=e.offsetLeft+e.offsetWidth+6,lim=st.clientWidth-52;   if(x+qa.offsetWidth<=lim){qa.style.top=e.offsetTop+'px';qa.style.left=x+'px';}else{qa.style.top=(e.offsetTop+e.offsetHeight+6)+'px';qa.style.left=e.offsetLeft+'px';}}
-function renderQA(){qa.innerHTML=`<button type="button" class="pri" data-a="first">🔰 ${T64('first')}</button><button type="button" data-a="exit">🚪 ${T64('exit')}</button>`;
-  qa.querySelector('[data-a=first]').onclick=e=>{e.stopPropagation();openFirst();};qa.querySelector('[data-a=exit]').onclick=e=>{e.stopPropagation();openExit();};}
+function renderQA(){qa.innerHTML=`<button type="button" class="pri" data-a="first">🔰 ${T64('first')}</button><button type="button" data-a="exit">🚪 ${T64('exit')}</button><button type="button" data-a="park">🅿 ${T64('park')}</button>`;
+  qa.querySelector('[data-a=first]').onclick=e=>{e.stopPropagation();openFirst();};qa.querySelector('[data-a=exit]').onclick=e=>{e.stopPropagation();openExit();};const pk=qa.querySelector('[data-a=park]');if(pk)pk.onclick=e=>{e.stopPropagation();window.openPark70&&openPark70();};}
 renderQA();window.renderQA62=renderQA;addEventListener('resize',placeQA);setInterval(placeQA,600);placeQA();
 
 /* 1) 처음 오신 분 순서 안내 */
@@ -2506,7 +2506,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v68';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v78';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -2620,6 +2620,8 @@ async function demo(){
   /* 12. 나가는 길 */
   cap('12 / 16 · 나가는 길','진료가 끝나면 가까운 출입구 순서로','GATE 1(버스정류장) · GATE 2(안암역)');resetAll(true);await sleep(400);setHere(byKo('영상의학과')||'G2_GATE1','qr');await sleep(1000);
   {const b=document.querySelector('#qa62 [data-a=exit]');if(b){await press(b,3000);const o=document.querySelector('.sh62 [data-id]');if(o)await press(o,3200);}}
+  cap('12 / 16 · 주차장','🅿 주차장 버튼: 제1주차장(스타벅스) · 지하 주차장','지하는 가장 가까운 엘리베이터로 안내 (엘리베이터·계단만 가능)');resetAll(true);await sleep(400);setHere(byKo('영상의학과')||'G2_GATE1','qr');await sleep(900);
+  {const b=document.querySelector('#qa62 [data-a=park]');if(b){await press(b,3200);const o=document.querySelector('.sh62 [data-k=ug]');if(o)await press(o,2200);{const t=Date.now();while((V.anim||Date.now()-t<1500)&&Date.now()-t<22000)await sleep(400,1);}await sleep(1500);}}
   /* 13. 운영 시간 · 최근 찾은 곳 */
   cap('13 / 16 · 운영 시간 · 최근 찾은 곳','카페·식당·은행을 누르면 지금 운영 중인지','도착지 칸을 누르면 최근 찾은 곳 5곳');routeOverview();await sleep(600);
   {const id=byKo('스타벅스')||byKo('공차');if(id){const r=$$('stage').getBoundingClientRect();showPop(id,r.left+r.width/2,r.top+r.height/2);}}await sleep(3200);hidePop&&hidePop();
@@ -2650,6 +2652,87 @@ runDemo=runDemo67;stopDemo=function(q){stop67(q);};
 {const bb=$$('btnDemoRun');if(bb){bb.onclick=e=>{e.stopPropagation();runDemo67();};if(new URLSearchParams(location.search).has('demo'))bb.hidden=false;}}
 /* 시연 중 사람이 지도를 만지면 멈춤 */
 {const cv=document.querySelector('#stage canvas')||$$('map');cv&&cv.addEventListener('pointerdown',e=>{if(RUN&&e.isTrusted)stop67();});}
+})();
+
+/* ===== v72: 주차장 가는 길 — 제1주차장(스타벅스) · 지하 주차장(가까운 엘리베이터) ===== */
+(function(){
+Object.assign(L64,{
+ park:['주차장','Parking','停车场','駐車場','Парковка','Зогсоол'],
+ parkH:['🅿 주차장 가는 길','🅿 To the parking lot','🅿 前往停车场','🅿 駐車場への道','🅿 К парковке','🅿 Зогсоол руу'],
+ parkP:['{p}에서 가까운 길로 안내합니다.','We will guide you by the nearest way from {p}.','从{p}按最近的路线引导。','{p}から近い道でご案内します。','Проведём ближайшим путём от: {p}.','{p}-аас хамгийн ойр замаар хөтөлнө.'],
+ parkNo:['출발지를 정하면 가장 가까운 길로 안내합니다.','Set your location to get the nearest way.','设置当前位置后可按最近路线引导。','現在地を決めると近い道でご案内します。','Укажите, где вы, — проведём ближайшим путём.','Байршлаа сонговол хамгийн ойр замаар хөтөлнө.'],
+ pLot1:['제1주차장 (스타벅스)','Parking Lot 1 (Starbucks)','第1停车场（星巴克）','第1駐車場（スターバックス）','Парковка №1 (Starbucks)','1-р зогсоол (Starbucks)'],
+ pLot1s:['GATE 2로 나가서','Exit via GATE 2','从GATE 2出去','GATE 2から出て','Через GATE 2','GATE 2-оор гарч'],
+ pUg:['지하 주차장','Basement parking','地下停车场','地下駐車場','Подземная парковка','Газар доорх зогсоол'],
+ pUgS:['가장 가까운 엘리베이터로','Via the nearest elevator','经最近的电梯','最寄りのエレベーターで','Через ближайший лифт','Хамгийн ойр цахилгаан шатаар'],
+ pUgAll:['내려가는 엘리베이터 3곳을 지도에 표시','Show the 3 elevators going down on the map','在地图上显示可下行的3处电梯','下りるエレベーター3か所を地図に表示','Показать 3 лифта вниз на карте','Доош буух 3 цахилгаан шатыг газрын зураг дээр харуулах'],
+ pNote:['※ 지하 주차장은 엘리베이터나 계단으로만 내려갈 수 있습니다 (에스컬레이터 불가)','※ The basement parking can be reached only by elevator or stairs (not by escalator).','※ 地下停车场只能乘电梯或走楼梯（扶梯不可）。','※ 地下駐車場へはエレベーターか階段のみ（エスカレーター不可）。','※ На подземную парковку — только лифтом или по лестнице (не эскалатором).','※ Газар доорх зогсоол руу зөвхөн цахилгаан шат эсвэл шатаар (урсдаг шатаар болохгүй).'],
+ tGate:['GATE 2로 나가 제1주차장(스타벅스 건물)으로 가세요','Exit via GATE 2 and go to Parking Lot 1 (Starbucks building)','从GATE 2出去，前往第1停车场（星巴克楼）','GATE 2から出て第1駐車場（スターバックス棟）へお進みください','Выйдите через GATE 2 к парковке №1 (здание Starbucks)','GATE 2-оор гарч 1-р зогсоол (Starbucks байр) руу очно уу'],
+ tEv:['여기서 엘리베이터(또는 계단)로 지하 주차장까지 내려가세요','From here, go down to the basement parking by elevator (or stairs)','请在此乘电梯（或走楼梯）下到地下停车场','ここからエレベーター（または階段）で地下駐車場へお降りください','Отсюда спуститесь на лифте (или по лестнице) на подземную парковку','Эндээс цахилгаан шат (эсвэл шат)-аар газар доорх зогсоол руу бууна уу'],
+ tShow:['지하 주차장으로 가는 엘리베이터를 표시했습니다','Elevators to the basement parking are shown','已标出去地下停车场的电梯','地下駐車場へのエレベーターを表示しました','Показаны лифты на подземную парковку','Газар доорх зогсоолын цахилгаан шатыг харууллаа'],
+ evUg:['지하 주차장 엘리베이터','Elevator to basement parking','去地下停车场的电梯','地下駐車場行きエレベーター','Лифт на подземную парковку','Газар доорх зогсоолын цахилгаан шат'],
+ mUg:['지하 주차장','Parking ↓','地下停车场','地下駐車場','Парковка ↓','Зогсоол ↓']
+});
+/* 지하 주차장으로 내려가는 엘리베이터 3곳 (층마다 위치) — 사람들에게 호기 번호는 보여 주지 않음 */
+/* 4층 4·5·6호기: 3층과 같은 위치에 연결 (길찾기 층 이동에는 쓰지 않고 주차장 안내에만 사용) */
+if(!NODES.A4_EV456&&NODES.A3_EV456&&NODES.A4_EVH){const s=NODES.A3_EV456;NODES.A4_EV456={f:'4F',x:s.x,y:s.y,n:s.n,nKo:s.nKo,hide:true};
+  const SC=(typeof D!=='undefined'&&D.scale)||0.22;for(const b of ['A4_EVH','D_L4_10'].filter(k=>NODES[k])){const c=Math.hypot(NODES[b].x-s.x,NODES[b].y-s.y)*SC;(ADJ.A4_EV456=ADJ.A4_EV456||[]).push({a:'A4_EV456',b,type:'walk',cost:c});(ADJ[b]=ADJ[b]||[]).push({a:b,b:'A4_EV456',type:'walk',cost:c});}}
+const EVS=[['G1_EVA','G2_EVA','R_EV','A4_EVA'],['G1_EV456','G2_EV456','A3_EV456','A4_EV456'],['G2_EV78','A3_EV78','A4_EV78']].map(g=>g.filter(id=>NODES[id]));
+const ALL=[].concat(...EVS);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const walkM=(a,b)=>{if(a===b)return 0;const p=plan(a,b,S.noEsc);return p?Math.round(p.filter(e=>e.type==='walk').reduce((s,e)=>s+e.cost,0)):null;};
+function nearestEv(from){const f=NODES[from].f,same=ALL.filter(id=>NODES[id].f===f),pool=same.length?same:ALL,d=dists(from);let b=null,bd=1e12;for(const id of pool){const v=d[id];if(v!=null&&v<bd){bd=v;b=id;}}return b||pool[0];}
+const ICO_UG='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="11" height="11" rx="2.5"/><path d="M7 11V6h2.2a1.8 1.8 0 0 1 0 3.6H7"/><path d="M18.5 7v12M15 15.5l3.5 3.5 3.5-3.5"/></svg>';
+function sheet(html,bind){const sh=document.createElement('div');sh.className='sh62';sh.innerHTML=`<div class="in" role="dialog">${html}<button type="button" class="x" data-a="x">${T64('close')}</button></div>`;
+  sh.onclick=e=>{if(e.target===sh)sh.remove();};sh.querySelector('[data-a=x]').onclick=()=>sh.remove();bind&&bind(sh);document.body.appendChild(sh);return sh;}
+const css=document.createElement('style');css.textContent=`.sh62 .opt .pk72{display:inline-flex;vertical-align:-6px;color:#2563eb;margin-right:2px}.sh62 p.n72{font-size:12.5px;color:var(--sub);margin:2px 0 0}`;document.head.appendChild(css);
+window.openPark70=function(){const from=S.to&&S.route?S.to:S.here;
+  const ev=from?nearestEv(from):null,mG=from?walkM(from,'G2_GATE2'):null,mE=from&&ev?walkM(from,ev):null;
+  const rows=[{k:'gate',ic:'🚗',t:T64('pLot1'),s:T64('pLot1s'),m:mG},{k:'ug',ic:`<span class="pk72">${ICO_UG}</span>`,t:T64('pUg'),s:from?T64('pUgS'):T64('pUgAll'),m:mE}];
+  sheet(`<h3>${T64('parkH')}</h3><p>${from?esc(T64('parkP',{p:NODES[from].n})):T64('parkNo')}</p>`+
+    rows.map((r,i)=>`<button type="button" class="opt ${i===0?'pri':''}" data-k="${r.k}">${r.ic} ${esc(r.t)}<small>${esc(r.s)}${r.m===0?' · '+T64('here0'):r.m!=null?' · '+T64('walk',{m:r.m}):''}</small></button>`).join('')+`<p class="n72">${T64('pNote')}</p>`,
+    sh=>sh.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sh.remove();const k=b.dataset.k;
+      if(k==='ug'&&!from){showAllEv();return;}
+      const id=k==='gate'?'G2_GATE2':ev;
+      if(from&&from!==S.here){S.to=null;S.vias=[];setHere(from,'map');}else S.vias=[];
+      S.parkShow=false;S.park70={id,k};setTo(id);setTimeout(()=>toast((k==='gate'?'🚗 ':'⬇ ')+T64(k==='gate'?'tGate':'tEv')),500);if(k==='ug')setTimeout(()=>{if(ugRoute()&&!V.anim)playRoute();},1400);}));};
+function showAllEv(){S.park70=null;S.parkShow=true;try{clearRoute();}catch(e){}
+  /* 세 엘리베이터가 기둥처럼 나란히 보이는 시점 (낮은 각도·옆에서) */
+  S.focus=null;updFloorBtns();const pts=[];for(let i=0;i<FLOORS.length;i++)pts.push(...corners(i));for(const g of EVS){const n=NODES[g[g.length-1]];if(n)pts.push({x:n.x,y:n.y,fi:-0.7});}
+  fitTo(pts,{el:20,az:30,FH:FH_ALL,fc:1.2,ms:700,wide:true,zmin:0.1});setTilt(20);toast('⬇ '+T64('tShow'));setTimeout(()=>{try{drawGrid();}catch(e){}},50);}
+/* 지도 표시: 지하로 내려가는 엘리베이터 */
+function mark(id){const n=NODES[id];if(!n)return;const fi=fIdx(n.f);if(floorAlpha(fi)<0.99)return;const [x,y]=proj(n.x,n.y,fi),u=DPR*Math.min(1.25,Math.max(0.8,V.z)),r=12*u;
+  ctx.save();ctx.translate(x,y-r-6*u);ctx.beginPath();(ctx.roundRect?ctx.roundRect(-r*1.05,-r,r*2.1,r*2,6*u):ctx.rect(-r,-r,r*2,r*2));ctx.fillStyle='#2563eb';ctx.fill();ctx.lineWidth=2*u;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font=`900 ${12*u}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',-4.5*u,0.5*u);
+  ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(5*u,-5.5*u);ctx.lineTo(5*u,5*u);ctx.moveTo(1.8*u,2*u);ctx.lineTo(5*u,5.5*u);ctx.lineTo(8.2*u,2*u);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-4*u,r);ctx.lineTo(0,r+6*u);ctx.lineTo(4*u,r);ctx.closePath();ctx.fillStyle='#2563eb';ctx.fill();ctx.restore();}
+/* 지하로 내려가는 엘리베이터 움직임 (길찾기의 층 이동과 같은 모양) */
+function downShaft(id,short){const A=NODES[id],fa=fIdx(A.f);if(floorAlpha(fa)<1)return;const p=proj(A.x,A.y,fa),all=S.focus==null,long=all||(V.anim&&V.anim.down),q=long?proj(A.x,A.y,-0.6):[p[0],p[1]+170*DPR],nFl=long?fa+1:1;
+  const k=RM.matches?0:Math.max(0,Math.sin(V.pulse/30))*0.9;
+  liftConn('elevator',p,q,1,false,nFl);liftGlyph('elevator',p[0],p[1]-6*DPR,DPR,false,k);
+  if(short)return q;
+  liftBadge((p[0]+q[0])/2+(p[0]>W*0.58?-84:26)*DPR,(p[1]+q[1])/2,LANG==='ko'?`엘리베이터 ${fl(A.f)}→지하`:`${TX('ev')} ${fl(A.f)}→B`,false,'elevator');
+  tag(q[0],q[1]+4*DPR,'🅿 '+T64('pUg'),'#2563eb','#fff');}
+const _dh=drawHeat;drawHeat=function(){_dh();try{if(S.parkShow){const tops=EVS.map(g=>g.slice().sort((x,y)=>fIdx(NODES[y].f)-fIdx(NODES[x].f))[0]).filter(Boolean);const qs=tops.map(id=>downShaft(id,true)).filter(Boolean);tops.forEach(mark);if(qs.length){const cx=qs.reduce((s,q)=>s+q[0],0)/qs.length,cy=Math.max(...qs.map(q=>q[1]));tag(cx,cy+4*DPR,'🅿 '+T64('pUg'),'#2563eb','#fff');}}else if(S.park70&&S.park70.k==='ug'&&S.to===S.park70.id){downShaft(S.to);mark(S.to);}}catch(e){console.warn(e);}};
+/* ▶ 따라가기: 엘리베이터에 도착하면 이어서 지하로 내려가는 움직임 */
+const ugRoute=()=>S.park70&&S.park70.k==='ug'&&S.to===S.park70.id&&S.route;
+const _sa=stepAnim;stepAnim=function(dt){const A=V.anim;if(!A)return;
+  if(A.down){const D=A.down;A.dk+=dt/3.2;const k=Math.min(1,A.dk),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,fi=D.fa+(-0.6-D.fa)*e,m=Math.min(1,dt*3);
+    A.pos={x:D.x,y:D.y,fi,lt:'elevator',up:false};V.mx+=(D.x-V.mx)*m;V.my+=(D.y-V.my)*m;V.fc+=(fi-V.fc)*m;
+    if(A.dk>=1.25){V.anim=null;updPlay();focusStep(S.steps.length-1,true);toast('⬇ '+T64('tEv'));}return;}
+  if(ugRoute()&&A.s+dt*(RM.matches?40:16)>=A.tot){const n=NODES[S.to];A.s=A.tot-0.0001;A.down={x:n.x,y:n.y,fa:fIdx(n.f)};A.dk=0;
+    if(S.steps&&S.step!==S.steps.length-1){S.step=S.steps.length-1;renderGuide();}return;}
+  return _sa(dt);};
+/* 도착 단계 안내 */
+const _sT=setTo;setTo=function(id,...a){if(S.park70&&S.park70.id!==id)S.park70=null;S.parkShow=false;return _sT.call(this,id,...a);};
+const isUg=id=>S.park70&&S.park70.k==='ug'&&S.park70.id===id;
+const _nm=nm;nm=function(id){return isUg(id)?`${fl(NODES[id].f)} ⬇ ${T64('evUg')}`:_nm(id);};
+const _rt=renderTrip;renderTrip=function(...a){const r=_rt.apply(this,a);try{if(isUg(S.to)){const t=$('tripToT');if(t)t.textContent=nm(S.to);}}catch(e){}return r;};
+const _rg=renderGuide;renderGuide=function(...a){const r=_rg.apply(this,a);try{if(isUg(S.to)){const g=$('gT'),n=NODES[S.to];if(g&&n){g.textContent=g.textContent.split(n.n).join(T64('evUg'));}}}catch(e){}try{const P=S.park70;if(P&&S.steps&&S.to===P.id&&S.step===S.steps.length-1){const m=$('gM');if(m)m.textContent=T64(P.k==='gate'?'tGate':'tEv');if(P.k==='ug'){const ic=$('gIc');if(ic){ic.innerHTML=ICO_UG;ic.style.color='#2563eb';}}}else{const ic=$('gIc');if(ic)ic.style.color='';}}catch(e){}return r;};
+const _ra=resetAll;resetAll=function(...a){S.park70=null;S.parkShow=false;return _ra.apply(this,a);};
+const _sh=setHere;setHere=function(...a){const r=_sh.apply(this,a);if(S.parkShow&&S.here&&!S.to){S.parkShow=false;const ev=nearestEv(S.here);S.park70={id:ev,k:'ug'};setTo(ev);setTimeout(()=>toast('⬇ '+T64('tEv')),500);setTimeout(()=>{if(ugRoute()&&!V.anim)playRoute();},1400);}return r;};
+L64.here0=L64.here0||['지금 계신 곳','You are here','您在这里','現在地','Вы здесь','Та энд байна'];
+try{window.renderQA62&&renderQA62();}catch(e){}
 })();
 
 </script>
