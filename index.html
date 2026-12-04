@@ -958,7 +958,7 @@ function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[
     const F0=tryFit(sz,0);if(F0.bx[2]<0||F0.bx[0]>W||F0.bx[3]<0||F0.bx[1]>H)continue;
     let ok=isD?F0:null;if(!ok){const hh=F0.bx[3]-F0.bx[1];for(const [k,dy] of [[1,0],[1,hh*0.7],[1,-hh*0.7],[0.84,0],[0.84,hh*0.6],[0.84,-hh*0.6],[0.72,0],[0.72,hh*0.5]]){const c=tryFit(sz*k,dy);if(!hit(c.bx)){ok=c;break;}}}
     if(!ok)continue;boxes.push(ok.bx);{const id=labNode(l,f);if(id)LH.a.push({b:ok.bx,id});}ctx.font=`${wt} ${ok.s}px ${FONT}`;
-    const badge=!isD&&!S.route&&!S.heat&&window.isKeyLab&&isKeyLab(l,f);if(badge){const BC={opd:'#c03a66',exam:'#2563c9',care:'#6d5c99',desk:'#b7791f',fac:'#23885a',gate:'#1f2937'}[window.catOf?catOf(l.n):'']||'#4b5563';const b=ok.bx,pd=2*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,7*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));ctx.fillStyle=BC;ctx.globalAlpha=0.94;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5*DPR;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();}
+    const badge=!isD&&!S.route&&!S.heat&&window.isKeyLab&&isKeyLab(l,f);if(badge){const BC={opd:'#c03a66',exam:'#2563c9',care:'#6d5c99',desk:'#b7791f',fac:'#23885a',gate:'#1f2937',info:'#0e7f99'}[window.catOf?catOf(l.n):'']||'#4b5563';const b=ok.bx,pd=2*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,7*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));ctx.fillStyle=BC;ctx.globalAlpha=0.94;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5*DPR;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();}
     ls.forEach((t,i)=>{const yy=ok.y+(i-(ls.length-1)/2)*ok.s*1.2;if(badge){ctx.fillStyle='#ffffff';ctx.fillText(t,x,yy);return;}ctx.lineWidth=(hcw?5:4)*DPR;ctx.lineJoin='round';ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x,yy);ctx.fillStyle=isD?MAPC.destLine:(S.route?MAPC.sub:MAPC.txt);ctx.fillText(t,x,yy);});}
   const small=V.z<0.7;const R=(small?9:11)*DPR*Math.min(1.35,Math.max(0.85,V.z));const IH=window.ICHIT;if(IH){IH[fi]=[];IH._fi=fi;IH._t=performance.now();}
   for(const ic of F.icons){if(small&&ic.t!=='bat')continue;const [x0,y0]=P3(ic.x,ic.y,fi,hOf(ic.ri));const S1=R*1.3;let pos=null;if(ic.t==='bat')pos=[x0,y0];else for(const [dx,dy] of [[0,0],[0,-S1*1.7],[S1*1.7,0],[-S1*1.7,0],[0,S1*1.7],[S1*1.5,-S1*1.5],[-S1*1.5,-S1*1.5]]){const x=x0+dx,y=y0+dy,bb=[x-S1,y-S1,x+S1,y+S1];if(!boxes.some(q=>!(bb[2]<q[0]||bb[0]>q[2]||bb[3]<q[1]||bb[1]>q[3]))){pos=[x,y];boxes.push(bb);break;}}if(!pos)continue;if(IH)IH._id=ic.id;icon(ic.t,pos[0],pos[1],R);}if(IH)IH._fi=null;}
@@ -1659,7 +1659,6 @@ const mv=(t,x,y,nx,ny)=>{const i=near(t,x,y);if(i>=0){F.icons[i].x=nx;F.icons[i]
 mv('st',853,849,877,847);                                           // 그 옆 계단 → 벽 모서리
 mv('wc',807,832,883,818);                                           // GATE 2 아래 화장실 → 벽 쪽
 if(NODES.WC_2F_26){NODES.WC_2F_26.x=883;NODES.WC_2F_26.y=818;NODES.WC_2F_26.room=[883,818];}
-mv('info',807,798,855,809);                                         // 안내 표시 → 안내데스크 2 안으로
 mv('st',841,677,866,676);                                           // 하나은행 오른쪽 계단 → 위 엘리베이터 오른쪽
 mv('ev',841,701,828,701);                                           // GATE 2 왼쪽 엘리베이터 → 원래 계단 자리
 /* 방(사각형)·벽 */
@@ -1668,18 +1667,22 @@ function rectRoom(x0,y0,x1,y1,c){const p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],ri=F.
   const W=[[p[0],p[1],0,-1],[p[1],p[2],1,0],[p[2],p[3],0,1],[p[3],p[0],-1,0]];
   for(const [a,b,nx,ny] of W)F.walls.push({a:a.slice(),b:b.slice(),nx,ny,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,c,ri});return ri;}
 const r1=rectRoom(458,746,492,768,'c_desk');                       // 안내데스크 1 (에스컬레이터 앞)
-const r2=45;F.rooms[r2].c='c_desk';for(const w of F.walls)if(w.ri===r2)w.c='c_desk';   // 안내데스크 2 (국제진료센터 옆)
+const r2=45;{const x0=825,y0=798,x1=875,y1=856,r=F.rooms[r2];r.p=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];r.cen=[(x0+x1)/2,(y0+y1)/2];r.bb=[x0,y0,x1,y1];r.c='c_desk';   // 안내데스크 2 — 국제진료센터에 붙임
+  for(let i=F.walls.length-1;i>=0;i--)if(F.walls[i].ri===r2)F.walls.splice(i,1);const p=r.p;
+  for(const [a,b,nx,ny] of [[p[0],p[1],0,-1],[p[1],p[2],1,0],[p[2],p[3],0,1],[p[3],p[0],-1,0]])F.walls.push({a:a.slice(),b:b.slice(),nx,ny,mx:(a[0]+b[0])/2,my:(a[1]+b[1])/2,c:'c_desk',ri:r2});}
+/* 안내(i) 표시는 모든 층에서 지움 — 안내데스크는 색으로 구분 */
+for(const f in VF)VF[f].icons=VF[f].icons.filter(ic=>ic.t!=='info');
 /* 길찾기 지점 (검색·안내 가능) */
 const SC=D.scale||0.22,link=(a,b,extra)=>{const c=Math.hypot(NODES[a].x-NODES[b].x,NODES[a].y-NODES[b].y)*SC+(extra||0);
   (ADJ[a]=ADJ[a]||[]).push({a,b,type:'walk',cost:c,note:'부서 입구'});(ADJ[b]=ADJ[b]||[]).push({a:b,b:a,type:'walk',cost:c});};
 NODES.L2_INFO1={f:'2F',x:475,y:757,n:'안내데스크 1',nKo:'안내데스크 1',dest:true,dept:true,room:[475,757]};
-NODES.L2_INFO2={f:'2F',x:855,y:827,n:'안내데스크 2',nKo:'안내데스크 2',dest:true,dept:true,room:[855,827]};
+NODES.L2_INFO2={f:'2F',x:850,y:827,n:'안내데스크 2',nKo:'안내데스크 2',dest:true,dept:true,room:[850,827]};
 link('L2_INFO1','G2_ESC2',1);link('L2_INFO2','G2_R1',2);
 {const g=DG.find(g=>g[1].includes('L2_22'));if(g)g[1].push('L2_INFO1','L2_INFO2');}
 {let mx=0;for(const k in DNUM)mx=Math.max(mx,+DNUM[k]||0);DNUM.L2_INFO1=mx+1;DNUM.L2_INFO2=mx+2;}
 /* 글자 */
 F.labels.push({n:'안내데스크 1',nKo:'안내데스크 1',x:475,y:757,ri:r1,nid:'L2_INFO1'});
-F.labels.push({n:'안내데스크 2',nKo:'안내데스크 2',x:855,y:833,ri:r2,nid:'L2_INFO2'});
+F.labels.push({n:'안내데스크 2',nKo:'안내데스크 2',x:850,y:830,ri:r2,nid:'L2_INFO2'});
 F.labels.push({n:'GATE 1',nKo:'GATE 1',x:402,y:778,ri:-1,nid:'G2_GATE1',g67:1});
 F.labels.push({n:'GATE 2',nKo:'GATE 2',x:866,y:733,ri:-1,nid:'G2_GATE2',g67:1});
 I18N.N['안내데스크 1']=['Information Desk 1','咨询台 1','案内デスク 1','Справочная 1','Лавлах 1'];
@@ -1702,6 +1705,7 @@ VF['4F'].labels=VF['4F'].labels.filter(l=>l.n.replace(/\n/g,'')!=='기관지내�
 {const F4=VF['4F'];F4.icons=F4.icons.filter(ic=>!((ic.t==='wc'&&Math.round(ic.x)===241&&Math.round(ic.y)===554)||(ic.t==='st'&&Math.round(ic.x)===280&&Math.round(ic.y)===540)));}
 /* ---------- 2) 구역 색 구분 ---------- */
 const CAT=[ // [키, 이름(6개 언어), 밝은[바닥,벽], 어두운[바닥,벽], 판정식]
+  ['info',['안내데스크','Information desk','咨询台','案内デスク','Справочная','Лавлах'],['#c6ecf6','#5fb4cc'],['#13586a','#0c3a46'],/안내데스크/],
  ['fac',['편의·휴게','Amenities','便利设施','アメニティ','Удобства','Үйлчилгээ'],['#cdebd7','#8bcaa0'],['#1f5a43','#133a2b'],/커피빈|롤링핀|공차|CU|퀴즈노스|샤브보트|하나은행|유민의료기|직원식당|스타벅스|본우리|수유실|종교실|라운지|헤리티지홀|로제타홀/],
  ['desk',['접수·수납·약국','Reception·Pharmacy','挂号·收费·药房','受付·会計·薬局','Регистратура·Аптека','Бүртгэл·Эмийн сан'],['#fbe2ad','#e0b562'],['#5c4813','#3b2d0a'],/창구|원무|약국|약제|복약|사본발급|고객지원|진료협력|국제진료|의료사회|영양|사회공헌/],
  ['exam',['검사실','Tests·Imaging','检查室','検査室','Обследования','Шинжилгээ'],['#cfe0f8','#8fb2e5'],['#1f4676','#142d4d'],/채혈|CT|MRI|촬영|초음파|심전도|폐기능|검사실|골밀도|내시경|영상의학|핵의학|신경생리|운동부하/],
@@ -1817,7 +1821,7 @@ const st=$('stage'),lb=document.createElement('button');lb.type='button';lb.clas
 const box=document.createElement('div');box.className='legBox';box.hidden=true;st.appendChild(box);
 const ICOL={wc:'#ffffff',ev:'#e8771e',es:'#1aa3b5',st:'#1f9d6a',info:'#d63b3b',bat:'#16a34a'},IGL={wc:'<b style="color:#1d4ed8">♂</b><b style="color:#dc2626">♀</b>',ev:'⇅',es:'↗',st:'≡',info:'i',bat:'🔋'};
 function renderLeg(){const li=LIx();box.innerHTML=`<b>${['구역 색','Area colors','区域颜色','エリアの色','Цвета зон','Бүсийн өнгө'][li]}</b>`+CAT.map(c=>`<div class="r"><i class="sw" style="background:${MAPC['c_'+c[0]][0]};border-color:${MAPC['c_'+c[0]][1]}"></i>${c[1][li]}</div>`).join('')+
-  `<b style="margin-top:4px">${['아이콘','Icons','图标','アイコン','Значки','Дүрс'][li]}</b>`+Object.keys(ICN).map(k=>`<div class="r"><i class="ic" style="background:${ICOL[k]};border-radius:${k==='ev'||k==='bat'||k==='wc'?'6px':'50%'};${k==='wc'?'border:1px solid #9aa3b2;width:30px;font-size:11px':''}">${IGL[k]}</i>${ICN[k][li]}</div>`).join('');}
+  `<b style="margin-top:4px">${['아이콘','Icons','图标','アイコン','Значки','Дүрс'][li]}</b>`+Object.keys(ICN).filter(k=>k!=='info').map(k=>`<div class="r"><i class="ic" style="background:${ICOL[k]};border-radius:${k==='ev'||k==='bat'||k==='wc'?'6px':'50%'};${k==='wc'?'border:1px solid #9aa3b2;width:30px;font-size:11px':''}">${IGL[k]}</i>${ICN[k][li]}</div>`).join('');}
 function placeLeg(){const e=$('escT');if(!e)return;const sr=st.getBoundingClientRect(),br=lb.getBoundingClientRect();box.style.top='8px';box.style.left=Math.max(8,Math.min(br.left-sr.left,st.clientWidth-box.offsetWidth-8))+'px';}
 lb.onclick=ev=>{ev.stopPropagation();if(box.hidden){renderLeg();box.hidden=false;placeLeg();}else box.hidden=true;};
 document.addEventListener('pointerdown',ev=>{if(!box.hidden&&!box.contains(ev.target)&&!lb.contains(ev.target))box.hidden=true;});
@@ -2502,7 +2506,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v67';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v68';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -2512,7 +2516,7 @@ const $$=id=>document.getElementById(id);
 /* ---------- 0) 2층 GATE·안내데스크 글자: 늘 보이게, 이름표 색 ---------- */
 {const _lv=window.labVis;if(_lv)window.labVis=labVis=function(l,f,fi){if(l.g67||/^안내데스크/.test(l.nKo||l.n))return true;return _lv(l,f,fi);};
  const _kl=window.isKeyLab;window.isKeyLab=function(l,f){if(l.g67||/^안내데스크/.test(l.nKo||l.n))return true;return _kl?_kl(l,f):false;};
- const _co=window.catOf;window.catOf=function(n){const k=(n||'').replace(/\s/g,'');if(/^GATE\d/.test(k))return 'gate';if(/안내데스크|InformationDesk|咨询台|案内デスク|Справочная|Лавлах/.test(k))return 'desk';return _co?_co(n):null;};}
+ const _co=window.catOf;window.catOf=function(n){const k=(n||'').replace(/\s/g,'');if(/^GATE\d/.test(k))return 'gate';if(/안내데스크|InformationDesk|咨询台|案内デスク|Справочная|Лавлах/.test(k))return 'info';return _co?_co(n):null;};}
 
 /* ---------- 1) 관리자 창 = 통계 + 관리 도구 ---------- */
 const ov=document.querySelector('.st64');
