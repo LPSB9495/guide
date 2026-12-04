@@ -2509,7 +2509,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v84';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v85';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -2527,15 +2527,15 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 const css=document.createElement('style');css.textContent=`
 .qa62 button,.escT,.sh62 .opt,.sh62 [data-r],.fb81 button,header.top .hb,.chips button,.tchips button,#gTools button,.vadd,.vMenu button{position:relative;overflow:hidden;transition:transform .14s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,background-color .2s,color .2s}
 .qa62 button:active,.escT:active,.sh62 .opt:active,.fb81 button:active,header.top .hb:active,#gTools button:active,.vadd:active{transform:scale(.92)}
-.rip83{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:rip83 .55s ease-out forwards}
+.rip83{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.35;transform:scale(0);animation:rip83 .55s ease-out forwards}
 @keyframes rip83{to{transform:scale(1);opacity:0}}
-.pop83{animation:pop83 .42s cubic-bezier(.3,1.7,.5,1)}
-@keyframes pop83{0%{transform:scale(.9)}55%{transform:scale(1.08)}100%{transform:scale(1)}}
+.pop83{animation:pop83 .5s ease-out!important}
+@keyframes pop83{0%{transform:scale(.85)}45%{transform:scale(1.18)}70%{transform:scale(.97)}100%{transform:scale(1)}}
 .qa62 button.sel83{background:var(--brand)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(255,255,255,.95),0 0 0 6px var(--brand),0 6px 16px rgba(0,0,0,.22)!important}
 .qa62 button.sel83::after{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:shine83 1.6s ease-in-out .15s 2}
 @keyframes shine83{to{transform:translateX(120%)}}
 .qa62.has83 button:not(.sel83){background:var(--card)!important;color:var(--ink)!important;opacity:.85}
-@media (prefers-reduced-motion:reduce){.rip83,.pop83,.qa62 button.sel83::after{animation:none!important}}`;document.head.appendChild(css);
+`;document.head.appendChild(css);
 const SEL='.qa62 button,.escT,.sh62 .opt,.sh62 [data-r],.fb81 button,header.top .hb,.chips button,#gTools button,.vadd,.vMenu button,.legHb';
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest(SEL);if(!b)return;
   const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='rip83';
