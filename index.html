@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#821b3d">
-<title>안암 스마트 길안내 v62 · 입체 모형 지도</title>
+<title>안암 스마트 길안내 · 입체 모형 지도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -2048,7 +2048,7 @@ if(_leg){const lb=document.getElementById('legBtn');lb&&lb.addEventListener('cli
 /* ===== v56: 이용 기록 보내기 (구글 시트) — 주소가 비어 있으면 꺼짐 ===== */
 (function(){
 /* ▼▼ 구글 시트 '받는 주소'(웹 앱 URL)를 아래 따옴표 안에 붙여 넣으면 모든 기기에서 켜집니다 ▼▼ */
-const LOG_URL0='';
+const LOG_URL0='https://script.google.com/macros/s/AKfycbyOTXsT1eId5d3wD1ZX91mrsyFmMxyherb19jvwgWYsR-dATWVTUCQlQWslqJFUaAVm/exec';
 /* ▲▲ 예: const LOG_URL0='https://script.google.com/macros/s/……/exec'; ▲▲ */
 
 const lsG=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}};
@@ -2298,7 +2298,7 @@ const css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 
 /* ---------- 데이터 ---------- */
-function norm(o){return (o||[]).map(r=>Array.isArray(r)?{t:+r[0],ev:r[1],from:r[2],to:r[3],ff:r[4],tf:r[5],src:r[6],lang:r[7],dev:r[8],ne:r[9]==='예'||r[9]===true,via:+r[10]||0,code:r[11]||''}:r).filter(r=>r.t&&r.ev!=='시험');}
+function norm(o){ST.test=(o||[]).filter(r=>Array.isArray(r)&&r[1]==='시험').length;return (o||[]).map(r=>Array.isArray(r)?{t:+r[0],ev:r[1],from:r[2],to:r[3],ff:r[4],tf:r[5],src:r[6],lang:r[7],dev:r[8],ne:r[9]==='예'||r[9]===true,via:+r[10]||0,code:r[11]||''}:r).filter(r=>r.t&&r.ev!=='시험');}
 async function load(force){const u=U();ST.err='';
   if(!u){ST.err='nourl';render();return;}
   const key=ST.per;if(!force&&cache[key]){ST.rows=cache[key].rows;ST.at=cache[key].at;ST.sample=false;render();return;}
@@ -2358,7 +2358,7 @@ function render(){if(ov.hidden)return;const u=U(),a=filt(),R=a.filter(r=>r.ev===
    net:`인터넷 연결 또는 주소 문제로 통계를 받지 못했습니다. 주소가 <code>…/exec</code>로 끝나는지 확인해 주세요.`};
   if(ST.err)h+=`<div class="err">${E[ST.err]||E.net}</div>`;
   if(ST.at)h+=`<p class="note">${ST.sample?'예시 데이터 생성':'불러온 시각'} ${ST.at.toLocaleString('ko-KR')} · 전체 ${ST.rows.length.toLocaleString()}줄 중 ${pl}·${ST.dev==='전체'?'모든 기기':ST.dev} ${a.length.toLocaleString()}건</p>`;
-  if(ST.rows&&!a.length)h+=`<div class="card"><p class="note">이 기간·기기에는 기록이 없습니다.</p></div>`;
+  if(ST.rows&&!a.length)h+=`<div class="card"><p class="note">✅ 구글 시트와 연결되어 있습니다. 이 기간·기기에는 아직 길찾기 기록이 없습니다.${ST.test?` (관리자 ‘시험’ 기록 ${ST.test}건은 통계에서 뺍니다)`:''}</p></div>`;
   if(a.length){
     const fl2=R.filter(r=>r.ff&&r.tf&&r.ff!==r.tf).length,ne=R.filter(r=>r.ne).length,fg=a.filter(r=>r.lang&&r.lang!=='ko').length,ki=a.filter(r=>r.dev==='터치스크린').length;
     const hr={};for(let x=6;x<=20;x++)hr[x]=0;for(const r of R){const x=new Date(r.t).getHours();if(x in hr)hr[x]++;}
