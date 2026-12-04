@@ -495,7 +495,7 @@ function TTX64(m){if(typeof LANG==='undefined'||LANG==='ko'||typeof m!=='string'
 <script>/* v63: 층 버튼 — 지도 오른쪽 가운데보다 약간 아래, 지도 도구·안내 카드와 겹치지 않게 */
 (function(){function pl(){const st=document.getElementById('stage'),fb=document.getElementById('floorBtns'),c=document.getElementById('ctl'),g=document.getElementById('guide');if(!st||!fb)return;
  const sr=st.getBoundingClientRect(),h=fb.offsetHeight;let t=sr.height*0.58-h/2;
- if(c){const r=c.getBoundingClientRect();if(r.height)t=Math.max(t,r.bottom-sr.top+10);}
+ if(c){const e=document.getElementById('escT'),r=c.getBoundingClientRect(),top=e?e.offsetTop+e.offsetHeight+8:90;if(r.height)t=Math.max(t,top+r.height+8);}
  if(g&&!g.hidden){const r=g.getBoundingClientRect();if(r.height)t=Math.min(t,r.top-sr.top-h-10);}
  fb.style.setProperty('--flT',Math.max(8,Math.round(t))+'px');}
  addEventListener('resize',pl);setInterval(pl,250);addEventListener('load',pl);})();
@@ -958,8 +958,9 @@ function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[
     const F0=tryFit(sz,0);if(F0.bx[2]<0||F0.bx[0]>W||F0.bx[3]<0||F0.bx[1]>H)continue;
     let ok=isD?F0:null;if(!ok){const hh=F0.bx[3]-F0.bx[1];for(const [k,dy] of [[1,0],[1,hh*0.7],[1,-hh*0.7],[0.84,0],[0.84,hh*0.6],[0.84,-hh*0.6],[0.72,0],[0.72,hh*0.5]]){const c=tryFit(sz*k,dy);if(!hit(c.bx)){ok=c;break;}}}
     if(!ok)continue;boxes.push(ok.bx);{const id=labNode(l,f);if(id)LH.a.push({b:ok.bx,id});}ctx.font=`${wt} ${ok.s}px ${FONT}`;
-    const badge=!isD&&!S.route&&!S.heat&&window.isKeyLab&&isKeyLab(l,f);if(badge){const BC={opd:'#c03a66',exam:'#2563c9',care:'#6d5c99',desk:'#b7791f',fac:'#23885a',gate:'#1f2937',info:'#0e7f99'}[window.catOf?catOf(l.n):'']||'#4b5563';const b=ok.bx,pd=2*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,7*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));ctx.fillStyle=BC;ctx.globalAlpha=0.94;ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=1.5*DPR;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();}
-    ls.forEach((t,i)=>{const yy=ok.y+(i-(ls.length-1)/2)*ok.s*1.2;if(badge){ctx.fillStyle='#ffffff';ctx.fillText(t,x,yy);return;}ctx.lineWidth=(hcw?5:4)*DPR;ctx.lineJoin='round';ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x,yy);ctx.fillStyle=isD?MAPC.destLine:(S.route?MAPC.sub:MAPC.txt);ctx.fillText(t,x,yy);});}
+    const PG=window.lab87?lab87(labNode(l,f)):null;if(PG){const cx=x,cy=(ok.bx[1]+ok.bx[3])/2;ctx.save();ctx.translate(cx,cy);ctx.scale(PG.s,PG.s);ctx.translate(-cx,-cy);const b=ok.bx,pd=5*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,9*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));ctx.globalAlpha=PG.fade;ctx.lineWidth=3.5*DPR;ctx.strokeStyle=PG.col;ctx.shadowColor=PG.col;ctx.shadowBlur=12*DPR;ctx.stroke();ctx.shadowBlur=0;ctx.globalAlpha=1;}
+    const lid89=labNode(l,f),isH90=!!lid89&&lid89===S.here,badge=!S.heat&&window.isKeyLab&&isKeyLab(l,f),bc89=isH90?'#1d4ed8':isD?'#16a34a':null;if(badge){const BC={opd:'#c03a66',exam:'#2563c9',care:'#6d5c99',desk:'#b7791f',fac:'#23885a',gate:'#1f2937',info:'#0e7f99'}[window.catOf?catOf(l.n):'']||'#4b5563';const b=ok.bx,pd=2*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,7*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));ctx.fillStyle=BC;ctx.globalAlpha=0.94;ctx.fill();ctx.globalAlpha=1;if(bc89){const o2=3.2*DPR;ctx.lineWidth=2*DPR;ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd-o2,b[1]-pd-o2,b[2]-b[0]+2*(pd+o2),b[3]-b[1]+2*(pd+o2),9*DPR):ctx.rect(b[0]-pd-o2,b[1]-pd-o2,b[2]-b[0]+2*(pd+o2),b[3]-b[1]+2*(pd+o2)));ctx.lineWidth=3.6*DPR;ctx.strokeStyle=bc89;ctx.stroke();}else{ctx.lineWidth=1.5*DPR;ctx.strokeStyle='rgba(255,255,255,.9)';ctx.stroke();}}
+    ls.forEach((t,i)=>{const yy=ok.y+(i-(ls.length-1)/2)*ok.s*1.2;if(badge){ctx.fillStyle='#ffffff';ctx.fillText(t,x,yy);return;}ctx.lineWidth=(hcw?5:4)*DPR;ctx.lineJoin='round';ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x,yy);ctx.fillStyle=isD?MAPC.destLine:(S.route?MAPC.sub:MAPC.txt);ctx.fillText(t,x,yy);});if(PG)ctx.restore();if(badge&&lid89&&lid89===S.here)window.HB90={id:lid89,b:ok.bx.slice()};}
   const small=V.z<0.7;const R=(small?9:11)*DPR*Math.min(1.35,Math.max(0.85,V.z));const IH=window.ICHIT;if(IH){IH[fi]=[];IH._fi=fi;IH._t=performance.now();}
   const zin79=V.z>=ZIN79;for(const ic of F.icons){if(small&&ic.t!=='bat')continue;if(!zin79&&(ic.t==='wc'||ic.t==='st'||ic.t==='ev'))continue;const [x0,y0]=P3(ic.x,ic.y,fi,hOf(ic.ri));const S1=R*1.3;let pos=null;if(ic.t==='bat')pos=[x0,y0];else for(const [dx,dy] of [[0,0],[0,-S1*1.7],[S1*1.7,0],[-S1*1.7,0],[0,S1*1.7],[S1*1.5,-S1*1.5],[-S1*1.5,-S1*1.5]]){const x=x0+dx,y=y0+dy,bb=[x-S1,y-S1,x+S1,y+S1];if(!boxes.some(q=>!(bb[2]<q[0]||bb[0]>q[2]||bb[3]<q[1]||bb[1]>q[3]))){pos=[x,y];boxes.push(bb);break;}}if(!pos)continue;if(IH)IH._id=ic.id;icon(ic.t,pos[0],pos[1],R);}if(IH)IH._fi=null;}
 var ZIN79=1.1;function icon(t,x,y,R){const col={ev:'#e8771e',wc:'#3d5ccc',st:'#1f9d6a',es:'#1aa3b5',info:'#d63b3b'}[t];ctx.globalAlpha=S.route?0.75:1;ctx.beginPath();if(t==='ev'){const r=R*1.08;ctx.roundRect?ctx.roundRect(x-r,y-r,2*r,2*r,r*0.32):ctx.rect(x-r,y-r,2*r,2*r);}else ctx.arc(x,y,R,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.5*DPR;ctx.strokeStyle='#fff';ctx.stroke();
@@ -1066,7 +1067,7 @@ function drawMarkers(){if(S.vias&&S.vias.length)viaPins();if(S.to)destPin(S.to);
   if(S.here)hereDot(S.here);}
 
 const BADGES=[];
-function draw(){if(!W)return;updT();BADGES.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);PORTALS.length=0;
+function draw(){window.HB90=null;if(!W)return;updT();BADGES.length=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,W,H);PORTALS.length=0;
   const rp=S.route?routePts(S.route):null;
   for(let fi=0;fi<FLOORS.length;fi++){const al=floorAlpha(fi);if(al<=0)continue;drawFloor(fi,al,rp);if(al>=1){drawLabels(fi);drawNodes(fi);}if(S.focus==null)floorBadge(fi);}
   if(rp&&S.focus==null)for(let fi=0;fi<FLOORS.length-1;fi++)drawRouteFloor(rp,fi,'ghost',0.55);   // 위층에 가린 아래층 경로도 비쳐 보이게
@@ -2509,7 +2510,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v85';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v92';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -2520,6 +2521,72 @@ function lift(px){try{if(tween&&tween.e&&tween.e.oy!=null)tween.e.oy-=px;}catch(
 window.flyToPlace82=function(id,r,up){if(!NODES[id])return;focusAround(id,r||80);if(up)lift(up);};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sh62 [data-id]');if(!b)return;const id=b.dataset.id;
   if(/^G\d_GATE/.test(id))setTimeout(()=>flyToPlace82(id,75),750);},true);
+})();
+
+/* ===== v90: 출발지 = 동그라미 대신 '이름표 박스'에서 출발 ===== */
+(function(){
+const _hd=hereDot;hereDot=function(id){const h=window.HB90;if(!h||h.id!==id)return _hd(id);
+  const n=NODES[id],fi=fIdx(n.f);if(floorAlpha(fi)<1)return _hd(id);const [x,y]=proj(n.x,n.y,fi),b=h.b;
+  const px=Math.max(b[0],Math.min(b[2],x)),py=Math.max(b[1],Math.min(b[3],y));
+  ctx.save();
+  if(Math.hypot(px-x,py-y)>2*DPR){ctx.lineCap='round';ctx.strokeStyle='#fff';ctx.lineWidth=8*DPR;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();ctx.strokeStyle=MAPC.route;ctx.lineWidth=5*DPR;ctx.stroke();}
+  const ph=RM.matches?0.4:(V.pulse%70)/70,pd=(4+ph*10)*DPR;ctx.beginPath();(ctx.roundRect?ctx.roundRect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd,10*DPR):ctx.rect(b[0]-pd,b[1]-pd,b[2]-b[0]+2*pd,b[3]-b[1]+2*pd));
+  ctx.strokeStyle=rgba(MAPC.route,0.55*(1-ph));ctx.lineWidth=3*DPR;ctx.stroke();
+  tag((b[0]+b[2])/2,b[1]-16*DPR,TX('here'),MAPC.ink,MAPC.inkTxt);ctx.restore();};
+})();
+
+/* ===== v86: 모든 버튼 누름 모션 · 지도 도구를 층 버튼 위로 · 버튼 한 줄 · GATE/엘리베이터 지도 위 깜빡임 ===== */
+(function(){
+const css=document.createElement('style');css.textContent=`
+button{-webkit-tap-highlight-color:transparent}
+button.prs86{animation:prs86 .42s ease-out}
+@keyframes prs86{0%{scale:1}25%{scale:.9}60%{scale:1.08}100%{scale:1}}
+button .rip83{z-index:0}
+.qa62{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:var(--qaW,100vw)}.qa62::-webkit-scrollbar{display:none}
+.qa62 button{flex:none}
+.ctl{top:var(--ctlT,96px)!important;bottom:auto!important}
+@media (max-width:440px){.qa62 button{padding:0 8px!important;font-size:12px!important}.escT{padding:0 8px!important;font-size:12px!important}.qa62{gap:4px}}
+@media (max-width:370px){.qa62 button,.escT{padding:0 6px!important;font-size:11.2px!important}}`;document.head.appendChild(css);
+/* 1) 모든 버튼: 누르면 눌렸다 튀어 오르고 물결 */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled)return;
+  b.classList.remove('prs86');void b.offsetWidth;b.classList.add('prs86');setTimeout(()=>b.classList.remove('prs86'),450);
+  if(!b.querySelector('.rip83')){const cs=getComputedStyle(b);if(cs.position==='static')b.style.position='relative';if(cs.overflow!=='hidden')b.style.overflow='hidden';
+    const r=b.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,s=document.createElement('span');s.className='rip83';
+    s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),600);}},true);
+/* 2) 배치: 휠체어 옆 한 줄 · 지도 도구는 층 버튼 바로 위 */
+function lay(){const st=$('stage'),e=$('escT'),qa=$('qa62'),fb=$('floorBtns'),c=$('ctl');if(!st)return;
+  if(e&&qa&&!qa.hidden){const x=e.offsetLeft+e.offsetWidth+6;qa.style.top=e.offsetTop+'px';qa.style.left=x+'px';qa.style.setProperty('--qaW',Math.max(120,st.clientWidth-x-8)+'px');}
+  if(fb&&c){const t=fb.offsetTop,top=e?e.offsetTop+e.offsetHeight+8:90;c.style.setProperty('--ctlT',Math.max(top,t-c.offsetHeight-8)+'px');}}
+setInterval(lay,200);addEventListener('resize',lay);lay();
+/* 층 버튼 위치 계산이 지도 도구에 밀리지 않도록: 지도 도구 높이만큼 아래 여유 */
+/* 3) 나가는 길·주차장: 버튼 대신 지도 위 GATE·엘리베이터가 깜빡임 */
+const PULSE={ids:[],until:0};
+window.pulse86=function(ids,ms){PULSE.ids=ids.filter(id=>NODES[id]);PULSE.until=Date.now()+(ms||8000);};
+function ring(id){const n=NODES[id],fi=fIdx(n.f);if(floorAlpha(fi)<0.99)return;const [x,y]=proj(n.x,n.y,fi),t=(V.pulse%60)/60,u=DPR*Math.min(1.3,Math.max(0.8,V.z));
+  for(const k of [t,(t+.5)%1]){ctx.beginPath();ctx.arc(x,y,(8+30*k)*u,0,7);ctx.strokeStyle=`rgba(245,158,11,${(1-k)*0.9})`;ctx.lineWidth=(4-2.5*k)*u;ctx.stroke();}
+  ctx.beginPath();ctx.arc(x,y,6*u,0,7);ctx.fillStyle='#f59e0b';ctx.fill();ctx.lineWidth=2*u;ctx.strokeStyle='#fff';ctx.stroke();}
+const _dh=drawHeat;drawHeat=function(){_dh();try{if(PULSE.ids.length&&Date.now()<PULSE.until&&!RM.matches)PULSE.ids.forEach(ring);}catch(e){}};
+const GATES=['G2_GATE1','G2_GATE2'];
+const EV=['G1_EVA','G2_EVA','R_EV','A4_EVA','G1_EV456','G2_EV456','A3_EV456','A4_EV456','G2_EV78','A3_EV78','A4_EV78'];
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qa62 button');if(b){const a=b.dataset.a;
+    if(a==='exit'){pulse86(GATES,9000);}else if(a==='park'){pulse86(['G2_GATE2'].concat(EV),9000);}return;}
+  const o=e.target.closest&&e.target.closest('.sh62 [data-id],.sh62 [data-k]');if(!o)return;
+  setTimeout(()=>{if(o.dataset.id&&/GATE/.test(o.dataset.id))pulse86([o.dataset.id],8000);
+    else if(o.dataset.k==='gate')pulse86(['G2_GATE2'],8000);
+    else if(o.dataset.k==='ug')pulse86(S.park70&&S.park70.id?[S.park70.id]:EV,8000);},800);},true);
+const _ra=resetAll;resetAll=function(...a){PULSE.ids=[];return _ra.apply(this,a);};
+})();
+
+/* ===== v88: 지도에서 장소(커피빈·이비인후과 등)를 누르거나 출발/도착으로 고르면 그 이름표가 통통 튀며 강조 ===== */
+(function(){
+const P={};/* id -> {col,t0,ms} */
+window.ping87=function(id,col,ms){if(!NODES[id])return;P[id]={col,t0:performance.now(),ms:ms||2600};};
+window.lab87=function(id){const p=id&&P[id];if(!p)return null;const a=performance.now()-p.t0;if(a>p.ms){delete P[id];return null;}
+  const k=a/700,s=a<1400?1+0.32*Math.abs(Math.sin(k*Math.PI))*Math.exp(-a/900):1;const fade=a>p.ms-500?(p.ms-a)/500:1;return {s,col:p.col,fade};};
+/* 지도에서 장소를 누름 → 주황, 출발지 → 파랑, 도착지 → 병원색 */
+const _sp=showPop;showPop=function(id,...a){try{ping87(id,'#f59e0b',2600);}catch(e){}return _sp.call(this,id,...a);};
+const _sh=setHere;setHere=function(id,...a){const r=_sh.call(this,id,...a);try{if(id)ping87(id,'#2563eb',3000);}catch(e){}return r;};
+const _st=setTo;setTo=function(id,...a){const r=_st.call(this,id,...a);try{if(id)ping87(id,'#c0263f',3000);}catch(e){}return r;};
 })();
 
 /* ===== v83: 버튼 누름 모션 + 고른 버튼 강조 ===== */
@@ -2547,7 +2614,7 @@ function setSel(a){selA=a;mark();const b=a&&document.querySelector(`.qa62 button
 /* 버튼 모션이 보이도록 창은 0.35초 뒤에 열기 */
 const LATE=new WeakSet();
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qa62 button');if(!b||LATE.has(b))return;
-  setSel(b.dataset.a);if(!e.isTrusted)return;
+  setSel(b.dataset.a==='first'?'first':null);if(!e.isTrusted)return;
   e.stopImmediatePropagation();e.preventDefault();
   setTimeout(()=>{LATE.add(b);try{b.click();}finally{LATE.delete(b);}},350);},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.qa62 button');if(b)return;
