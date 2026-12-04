@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#821b3d">
-<title>안암 스마트 길안내 v57 · 입체 모형 지도</title>
+<title>안암 스마트 길안내 v58 · 입체 모형 지도</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -865,14 +865,15 @@ function drawFloor(fi,al,rp){const f=FLOORS[fi],F=VF[f];if(!F)return;
 
 const LABHIT={};
 function labNode(l,f){if(l.nid!==undefined)return l.nid;let b=null,bd=4;for(const k in NODES){const n=NODES[k];if(!n.dept||n.hide||n.f!==f)continue;const d=Math.hypot(n.x-l.x,n.y-l.y);if(d<bd){bd=d;b=k;}}return l.nid=b;}
-function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[fi]={t:performance.now(),a:[]};const flat=T.ce<0.05,dest=S.toRoom&&S.toRoom.f===f?S.toRoom.ri:-1,boxes=[],fs=Math.max(11,Math.min(15,9.5*V.z+4))*DPR*(document.body.classList.contains('big')?1.3:1);
+function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[fi]={t:performance.now(),a:[]};const flat=T.ce<0.05,dest=S.toRoom&&S.toRoom.f===f?S.toRoom.ri:-1,boxes=[],fs=Math.max(11.5,Math.min(16,10*V.z+4.5))*DPR*(document.body.classList.contains('big')?1.3:1);
   const hOf=ri=>flat||ri<0?0:ri===dest?V.WH*2.1:V.WH;
   ctx.textAlign='center';ctx.textBaseline='middle';
   const items=F.labels.map(l=>{const p=P3(l.x,l.y,fi,hOf(l.ri));return {l,p,d:l.ri===dest&&dest>=0?-1:Math.hypot(p[0]-W/2,p[1]-H/2)};}).sort((a,b)=>a.d-b.d);
   const covP=(S.focus==null&&fi<FLOORS.length-1&&floorAlpha(fi+1)>0)?VF[FLOORS[fi+1]].outline.map(pl=>pl.map(([px,py])=>P3(px,py,fi+1,0))):null,tkk=7*DPR*T.ce+4*DPR;
   const covered=bx=>{if(!covP)return false;const pts=[[bx[0],bx[1]-tkk],[bx[2],bx[1]-tkk],[(bx[0]+bx[2])/2,bx[1]-tkk],[bx[0],bx[3]],[bx[2],bx[3]],[(bx[0]+bx[2])/2,(bx[1]+bx[3])/2]];return pts.some(([px,py])=>covP.some(pl=>inPoly(px,py,pl)));};
   const hcw=document.body.classList.contains('hc');
-  for(const {l,p,d} of items){const isD=d<0,ls=l.n.split('\n'),sz=(isD?fs*1.12:fs)*(hcw?1.1:1),[x,y0]=p,wt=isD||hcw?800:600;if(!isD&&window.labVis&&!labVis(l,f,fi))continue;
+  {const RB=(V.z<0.7?9:11)*DPR*Math.min(1.35,Math.max(0.85,V.z))*1.35;for(const ic of F.icons)if(ic.t==='bat'){const [bx0,by0]=P3(ic.x,ic.y,fi,0);boxes.push([bx0-RB,by0-RB,bx0+RB,by0+RB]);}}
+  for(const {l,p,d} of items){const isD=d<0,ls=l.n.split('\n'),sz=(isD?fs*1.12:fs)*(hcw?1.1:1),[x,y0]=p,wt=isD||hcw?800:(DARK?600:700);if(!isD&&window.labVis&&!labVis(l,f,fi))continue;
     const tryFit=(s2,dy)=>{ctx.font=`${wt} ${s2}px ${FONT}`;const w=Math.max(...ls.map(t=>ctx.measureText(t).width)),hh=ls.length*s2*1.2,y=y0+dy;return {s:s2,y,bx:[x-w/2-3*DPR,y-hh/2-1.5*DPR,x+w/2+3*DPR,y+hh/2+1.5*DPR]};};
     const hit=bx=>boxes.some(b=>!(bx[2]<b[0]||bx[0]>b[2]||bx[3]<b[1]||bx[1]>b[3]))||covered(bx);
     const F0=tryFit(sz,0);if(F0.bx[2]<0||F0.bx[0]>W||F0.bx[3]<0||F0.bx[1]>H)continue;
@@ -880,7 +881,7 @@ function drawLabels(fi){const f=FLOORS[fi],F=VF[f];if(!F)return;const LH=LABHIT[
     if(!ok)continue;boxes.push(ok.bx);{const id=labNode(l,f);if(id)LH.a.push({b:ok.bx,id});}ctx.font=`${wt} ${ok.s}px ${FONT}`;
     ls.forEach((t,i)=>{const yy=ok.y+(i-(ls.length-1)/2)*ok.s*1.2;ctx.lineWidth=(hcw?5:4)*DPR;ctx.lineJoin='round';ctx.strokeStyle=MAPC.halo;ctx.strokeText(t,x,yy);ctx.fillStyle=isD?MAPC.destLine:(S.route?MAPC.sub:MAPC.txt);ctx.fillText(t,x,yy);});}
   const small=V.z<0.7;const R=(small?9:11)*DPR*Math.min(1.35,Math.max(0.85,V.z));const IH=window.ICHIT;if(IH){IH[fi]=[];IH._fi=fi;IH._t=performance.now();}
-  for(const ic of F.icons){if(small&&ic.t!=='bat')continue;const [x,y]=P3(ic.x,ic.y,fi,hOf(ic.ri));if(ic.t!=='bat'&&boxes.some(b=>x>b[0]-R&&x<b[2]+R&&y>b[1]-R&&y<b[3]+R))continue;if(IH)IH._id=ic.id;icon(ic.t,x,y,R);}if(IH)IH._fi=null;}
+  for(const ic of F.icons){if(small&&ic.t!=='bat')continue;const [x0,y0]=P3(ic.x,ic.y,fi,hOf(ic.ri));const S1=R*1.3;let pos=null;if(ic.t==='bat')pos=[x0,y0];else for(const [dx,dy] of [[0,0],[0,-S1*1.7],[S1*1.7,0],[-S1*1.7,0],[0,S1*1.7],[S1*1.5,-S1*1.5],[-S1*1.5,-S1*1.5]]){const x=x0+dx,y=y0+dy,bb=[x-S1,y-S1,x+S1,y+S1];if(!boxes.some(q=>!(bb[2]<q[0]||bb[0]>q[2]||bb[3]<q[1]||bb[1]>q[3]))){pos=[x,y];boxes.push(bb);break;}}if(!pos)continue;if(IH)IH._id=ic.id;icon(ic.t,pos[0],pos[1],R);}if(IH)IH._fi=null;}
 function icon(t,x,y,R){const col={ev:'#e8771e',wc:'#3d5ccc',st:'#1f9d6a',es:'#1aa3b5',info:'#d63b3b'}[t];ctx.globalAlpha=S.route?0.75:1;ctx.beginPath();if(t==='ev'){const r=R*1.08;ctx.roundRect?ctx.roundRect(x-r,y-r,2*r,2*r,r*0.32):ctx.rect(x-r,y-r,2*r,2*r);}else ctx.arc(x,y,R,0,7);ctx.fillStyle=col;ctx.fill();ctx.lineWidth=1.5*DPR;ctx.strokeStyle='#fff';ctx.stroke();
   ctx.strokeStyle='#fff';ctx.fillStyle='#fff';ctx.lineWidth=1.6*DPR;const u=R/8;ctx.beginPath();
   if(t==='ev'){ctx.moveTo(x-6*u,y-1*u);ctx.lineTo(x-3.8*u,y-4.6*u);ctx.lineTo(x-1.6*u,y-1*u);ctx.closePath();ctx.moveTo(x-6*u,y+1*u);ctx.lineTo(x-3.8*u,y+4.6*u);ctx.lineTo(x-1.6*u,y+1*u);ctx.closePath();ctx.fill();ctx.beginPath();ctx.lineWidth=1.3*DPR;ctx.rect(x+0.2*u,y-5.2*u,5.6*u,10.4*u);ctx.moveTo(x+3*u,y-5.2*u);ctx.lineTo(x+3*u,y+5.2*u);ctx.stroke();}
@@ -1570,6 +1571,8 @@ window.__nav={swapTrip,S,V,SNAP,routeGeo,roomHits,plan,buildSteps,setHere,setTo,
 <script>
 /* ===== v50: 구역 색 구분 · 아이콘 확대/이름 · 보조배터리 · 운영시간 · 출발지 음성 · 기관지내시경실 삭제 ===== */
 (function(){
+if(!DARK){MAPC.grey=['#e4e7ec','#c3c9d3'];MAPC.edge='#b9c1cd';MAPC.slabSide='#aeb6c2';MAPC.txt='#161922';MAPC.halo='rgba(255,255,255,1)';MAPC.sub='#5b6475';}
+
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const LIx=()=>Math.max(0,LI());
 
@@ -1577,13 +1580,14 @@ const LIx=()=>Math.max(0,LI());
 for(const id in NODES){if((NODES[id].nKo||NODES[id].n)==='기관지내시경실'){NODES[id].hide=true;NODES[id].dept=false;for(const g of DG){const i=g[1].indexOf(id);if(i>=0)g[1].splice(i,1);}}}
 VF['4F'].labels=VF['4F'].labels.filter(l=>l.n.replace(/\n/g,'')!=='기관지내시경실');
 
+{const F4=VF['4F'];F4.icons=F4.icons.filter(ic=>!((ic.t==='wc'&&Math.round(ic.x)===241&&Math.round(ic.y)===554)||(ic.t==='st'&&Math.round(ic.x)===280&&Math.round(ic.y)===540)));}
 /* ---------- 2) 구역 색 구분 ---------- */
 const CAT=[ // [키, 이름(6개 언어), 밝은[바닥,벽], 어두운[바닥,벽], 판정식]
- ['fac',['편의·휴게','Amenities','便利设施','アメニティ','Удобства','Үйлчилгээ'],['#dcf2e3','#a9d8b9'],['#1f5a43','#133a2b'],/커피빈|롤링핀|공차|CU|퀴즈노스|샤브보트|하나은행|유민의료기|직원식당|스타벅스|본우리|수유실|종교실|라운지|헤리티지홀|로제타홀/],
- ['desk',['접수·수납·약국','Reception·Pharmacy','挂号·收费·药房','受付·会計·薬局','Регистратура·Аптека','Бүртгэл·Эмийн сан'],['#fdf0d5','#e6cf9c'],['#5c4813','#3b2d0a'],/창구|원무|약국|약제|복약|사본발급|고객지원|진료협력|국제진료|의료사회|영양|사회공헌/],
- ['exam',['검사실','Tests·Imaging','检查室','検査室','Обследования','Шинжилгээ'],['#dde9fb','#b3c9ec'],['#1f4676','#142d4d'],/채혈|CT|MRI|촬영|초음파|심전도|폐기능|검사실|골밀도|내시경|영상의학|핵의학|신경생리|운동부하/],
- ['care',['치료·수술·입원','Treatment·Surgery','治疗·手术·住院','治療·手術·入院','Лечение·Операции','Эмчилгээ·Мэс засал'],['#ece9f1','#cdc7d9'],['#3b3746','#27242f'],/수술|중환자|응급|통원치료|항암|시술|입원|재활치료|수면진정|방사선종양|무수혈|설명실/],
- ['opd',['외래 진료','Outpatient clinics','门诊','外来診療','Поликлиника','Амбулатори'],['#f6e1ea','#ddbccb'],['#5e2f44','#3c1d2b'],/과|센터|클리닉/]];
+ ['fac',['편의·휴게','Amenities','便利设施','アメニティ','Удобства','Үйлчилгээ'],['#cdebd7','#8bcaa0'],['#1f5a43','#133a2b'],/커피빈|롤링핀|공차|CU|퀴즈노스|샤브보트|하나은행|유민의료기|직원식당|스타벅스|본우리|수유실|종교실|라운지|헤리티지홀|로제타홀/],
+ ['desk',['접수·수납·약국','Reception·Pharmacy','挂号·收费·药房','受付·会計·薬局','Регистратура·Аптека','Бүртгэл·Эмийн сан'],['#fbe2ad','#e0b562'],['#5c4813','#3b2d0a'],/창구|원무|약국|약제|복약|사본발급|고객지원|진료협력|국제진료|의료사회|영양|사회공헌/],
+ ['exam',['검사실','Tests·Imaging','检查室','検査室','Обследования','Шинжилгээ'],['#cfe0f8','#8fb2e5'],['#1f4676','#142d4d'],/채혈|CT|MRI|촬영|초음파|심전도|폐기능|검사실|골밀도|내시경|영상의학|핵의학|신경생리|운동부하/],
+ ['care',['치료·수술·입원','Treatment·Surgery','治疗·手术·住院','治療·手術·入院','Лечение·Операции','Эмчилгээ·Мэс засал'],['#e0dce9','#b0a7c6'],['#3b3746','#27242f'],/수술|중환자|응급|통원치료|항암|시술|입원|재활치료|수면진정|방사선종양|무수혈|설명실/],
+ ['opd',['외래 진료','Outpatient clinics','门诊','外来診療','Поликлиника','Амбулатори'],['#f2cfdc','#d498af'],['#5e2f44','#3c1d2b'],/과|센터|클리닉/]];
 function catOf(name){const n=(name||'').replace(/\s/g,'');for(const c of CAT)if(c[4].test(n))return c[0];return null;}
 window.catOf=catOf;
 for(const c of CAT){MAPC['c_'+c[0]]=(DARK?c[3]:c[2]).slice();MUTE['c_'+c[0]]=[mix(MAPC['c_'+c[0]][0],MAPC.slab,.5),mix(MAPC['c_'+c[0]][1],MAPC.slab,.42)];}
