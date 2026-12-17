@@ -2137,6 +2137,12 @@ function doPost(e){
 // 통계 보기용: 기록을 꺼내 줍니다 (days=최근 며칠, 0이면 전체)
 function doGet(e){
   var p=(e&&e.parameter)||{};
+  // 첫 화면 인사 카드: 최근 30일 가장 많이 찾은 도착지 (개인 정보 없이 이름별 건수만)
+  if(p.top){var s3=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('기록'),cnt={},tot=0;
+    if(s3&&s3.getLastRow()>1){var since3=Math.max(Date.now()-30*86400000,p.since?(Date.parse(p.since)||0):0),m=Math.min(20000,s3.getLastRow()-1),z=s3.getRange(s3.getLastRow()-m+1,1,m,4).getValues();
+      for(var a=0;a<z.length;a++){var tt=z[a][0] instanceof Date?z[a][0].getTime():Date.parse(z[a][0]);if(z[a][1]!=='길찾기'||!(tt>=since3)||!z[a][3])continue;tot++;cnt[z[a][3]]=(cnt[z[a][3]]||0)+1;}}
+    var top=Object.keys(cnt).map(function(k){return {n:k,c:cnt[k]};}).sort(function(x,y){return y.c-x.c;}).slice(0,10);
+    return out({ok:true,total:tot,top:top});}
   // 공지 띠: 비밀번호 없이 최신 공지만 꺼내 줍니다
   if(p.notice){var s2=SpreadsheetApp.getActiveSpreadsheet().getSheetByName('기록'),r={ok:true,notice:'',end:''};
     if(s2&&s2.getLastRow()>1){var n=Math.min(1000,s2.getLastRow()-1),w=s2.getRange(s2.getLastRow()-n+1,1,n,4).getValues();
@@ -2518,7 +2524,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v120';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v121';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -3360,6 +3366,8 @@ setInterval(fit,500);
 place();wide.addEventListener?wide.addEventListener('change',place):wide.addListener(place);
 })();
 
+/* ▼ 실제 오픈일 (예: '2027-03-02'). 비워 두면 기본 4곳을 보여 주고, 날짜를 넣으면 그날부터의 기록으로 '가장 많이 찾은 곳'을 보여 줍니다 */
+const OPEN120='';
 /* v120: 디자인 다듬기 — ①출발·도착 물결 ②경로 빛 흐름 ③첫 화면 인사 카드 ④층 전환 애니메이션 ⑤병원 상징색 통일 */
 (function(){
 const RMx=()=>{try{return RM.matches;}catch(e){return false;}};
@@ -3401,10 +3409,11 @@ header.top{background:linear-gradient(120deg,var(--brand) 0%,#6a1532 100%)!impor
 @keyframes up120{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
 #wel120 .hd{background:linear-gradient(120deg,var(--brand),#6a1532);color:#fff;padding:18px 20px 16px}
 #wel120 .hd small{display:block;opacity:.85;font-size:12.5px;font-weight:600}#wel120 .hd b{display:block;font-size:22px;margin-top:3px}
-#wel120 .bd{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
-#wel120 .bd button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;font-weight:700;text-align:left;cursor:pointer}
+#wel120 .lb{padding:12px 16px 0;font-size:12px;font-weight:800;color:var(--sub);text-align:center}
+#wel120 .bd{padding:8px 14px 10px;display:flex;flex-direction:column;gap:8px}
+#wel120 .bd button{display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;font-weight:700;text-align:left;cursor:pointer}
 #wel120 .bd button i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);font-size:18px;flex:none}
-#wel120 .bd button small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+#wel120 .bd button span{text-align:center}#wel120 .bd button small{display:block;font-size:12px;color:var(--sub);font-weight:600}
 #wel120 .ft{display:flex;gap:8px;padding:0 14px 14px}#wel120 .ft button{flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer}
 #wel120 .ft .s{background:var(--brand);color:#fff}#wel120 .ft .c{background:var(--paper);color:var(--sub)}
 body.big #wel120 .bd button{font-size:18px}`;document.head.appendChild(st);
@@ -3412,16 +3421,24 @@ const q=new URLSearchParams(location.search);
 const skip=location.hash||q.has('demo')||q.has('kiosk')||q.has('admin')||q.has('stats')||q.has('from')||q.has('to')||(()=>{try{return sessionStorage.getItem('wel120');}catch(e){return null;}})();
 if(!skip&&$('stage')){const nm=k=>(NODES[k].nKo||NODES[k].n||'').replace(/\s/g,'');const byKo=n=>{n=n.replace(/\s/g,'');const ks=Object.keys(NODES).filter(k=>!NODES[k].hide&&!/^[DE]_/.test(k));return ks.find(k=>nm(k)===n)||ks.find(k=>nm(k).includes(n));};
   const LI_=(()=>{try{return Math.max(0,LI());}catch(e){return 0;}})();
-  const TX=[['고려대학교 안암병원','어디로 가시나요?','자주 찾는 곳','직접 검색하기','닫기'],['Korea University Anam Hospital','Where are you going?','Popular places','Search','Close'],['高丽大学安岩医院','您要去哪里？','常去的地方','直接搜索','关闭'],['高麗大学安岩病院','どちらへ行かれますか？','よく行く場所','検索する','閉じる'],['Больница Анам','Куда вы идёте?','Популярные места','Поиск','Закрыть'],['Анам эмнэлэг','Хаашаа явах вэ?','Түгээмэл газрууд','Хайх','Хаах']][LI_]||[];
-  const PL=[['💳','원무통합창구','접수 · 수납','원무팀'],['🩸','B관 1채혈실','피 검사'],['💊','원내약국','약 받는 곳']].map(p=>[p[0],byKo(p[1]),p[2],p[3]]).filter(p=>p[1]);
+  const TX=[['고려대학교 안암병원','찾고 계신 곳이 있나요?','자주 찾는 곳','직접 검색하기','닫기','최근 30일 가장 많이 찾은 곳'],['Korea University Anam Hospital','Looking for somewhere?','Popular places','Search','Close','Most searched (last 30 days)'],['高丽大学安岩医院','您在找什么地方吗？','常去的地方','直接搜索','关闭','近30天最常查找'],['高麗大学安岩病院','お探しの場所はありますか？','よく行く場所','検索する','閉じる','最近30日でよく検索された場所'],['Больница Анам','Что вы ищете?','Популярные места','Поиск','Закрыть','Чаще всего за 30 дней'],['Анам эмнэлэг','Та юу хайж байна вэ?','Түгээмэл газрууд','Хайх','Хаах','Сүүлийн 30 хоногт их хайсан']][LI_]||[];
+  const ICON=n=>/원무|수납/.test(n)?'💳':/채혈/.test(n)?'🩸':/수술/.test(n)?'🏥':/사본|기록/.test(n)?'📄':/약국/.test(n)?'💊':/영상|CT|MRI/.test(n)?'🩻':/화장실/.test(n)?'🚻':'📍';
+  const DEF=[['원무통합창구','접수 · 수납','원무팀'],['B관 1채혈실','피 검사'],['통원수술센터','당일 수술'],['진료기록 사본발급','진료기록 · 서류 발급']];
+  const sub=(id,d)=>d!=null?d:(window.glossOf?(glossOf(NODES[id].nKo||NODES[id].n)||''):'');
+  let items=DEF.map(p=>({id:byKo(p[0]),sub:p[1],show:p[2]})).filter(p=>p.id),fromStats=false;
+  try{const c=OPEN120&&JSON.parse(localStorage.getItem('anamTop120')||'null');if(c&&c.list&&c.list.length>=4){items=c.list.slice(0,4).map(n=>({id:byKo(n)})).filter(p=>p.id);fromStats=true;}}catch(e){}
   const w=document.createElement('div');w.id='wel120';w.setAttribute('role','dialog');w.setAttribute('aria-label',TX[1]);
-  w.innerHTML=`<div class="cd"><div class="hd"><small>${TX[0]}</small><b>${TX[1]}</b></div><div class="bd">${PL.map(p=>`<button type="button" data-id="${p[1]}"><i>${p[0]}</i><span>${LI_||!p[3]?(NODES[p[1]].n||'').replace(/\n/g,' '):p[3]}<small>${LI_?'':p[2]}</small></span></button>`).join('')}</div>
+  const render=()=>{w.innerHTML=`<div class="cd"><div class="hd"><small>${TX[0]}</small><b>${TX[1]}</b></div><div class="lb">${fromStats?TX[5]:TX[2]}</div><div class="bd">${items.map(p=>{const n=NODES[p.id],t=(LI_||!p.show)?(n.n||'').replace(/\n/g,' '):p.show,sb=LI_?'':sub(p.id,p.sub);return `<button type="button" data-id="${p.id}"><i>${ICON(n.nKo||n.n)}</i><span>${t}${sb?`<small>${sb}</small>`:''}</span></button>`;}).join('')}</div>
    <div class="ft"><button type="button" class="s">🔎 ${TX[3]}</button><button type="button" class="c">${TX[4]}</button></div></div>`;
+   w.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{close();setTo(b.dataset.id);});
+   w.querySelector('.s').onclick=()=>{close();setTimeout(()=>{const f=$('toQ');if(f)f.focus();},50);};
+   w.querySelector('.c').onclick=close;};
   const close=()=>{w.remove();try{sessionStorage.setItem('wel120','1');}catch(e){}};
-  w.addEventListener('click',e=>{if(e.target===w)close();});
-  w.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{close();setTo(b.dataset.id);});
-  w.querySelector('.s').onclick=()=>{close();setTimeout(()=>{const f=$('toQ');if(f)f.focus();},50);};
-  w.querySelector('.c').onclick=close;
+  w.addEventListener('click',e=>{if(e.target===w)close();});render();
+  /* 실제 운영: 구글 시트 기록에서 최근 30일 가장 많이 찾은 곳 (기록 20건 이상일 때) */
+  try{const u=OPEN120&&window.logUrl64&&logUrl64();if(u){fetch(u+(u.includes('?')?'&':'?')+'top=1&since='+encodeURIComponent(OPEN120),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!j.top||(j.total||0)<20)return;
+     const L=j.top.map(x=>x.n).filter(n=>byKo(n));if(L.length<4)return;try{localStorage.setItem('anamTop120',JSON.stringify({list:L,t:Date.now()}));}catch(e){}
+     const nx=L.slice(0,4).map(n=>({id:byKo(n)})).filter(p=>p.id);if(nx.length>=4){items=nx;fromStats=true;if(w.isConnected)render();}}).catch(()=>{});}}catch(e){}
   setTimeout(()=>{if(!S.here&&!S.to)$('stage').appendChild(w);},700);}
 })();
 
