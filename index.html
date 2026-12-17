@@ -1632,7 +1632,7 @@ function fromHash(){const h=decodeURIComponent((location.hash||'').slice(1));if(
     if(a&&b){S.vias=(p.get('via')||'').split(',').map(c=>nodeByCode(c)).filter(Boolean);S.to=b;S.toRoom=findRoom(b);setHere(a,'link');toast('안내 화면에서 넘겨받은 길입니다');}else if(a)setHere(a,'link');return;}
   const id=nodeByCode(h);if(id)setHere(id,'link');}
 /* v36: 키오스크 모드 — 주소에 ?kiosk=GATE코드 를 붙이면 그 자리를 출발지로 고정하고, 2분 동안 손대지 않으면 처음으로 돌아감 */
-const KQ=new URLSearchParams(location.search),KIOSK=KQ.has('kiosk')?nodeByCode(KQ.get('kiosk')||'G2_GATE1'):null,KBASE=KQ.get('base')||'';
+const KQ=new URLSearchParams(location.search),KBASE=KQ.get('base')||'';let KIOSK=KQ.has('kiosk')?nodeByCode(KQ.get('kiosk')||'G2_GATE1'):null;
 function linkBase(){return (KBASE||defaultBase()).replace(/[?#].*$/,'');}
 function handoffURL(){if(!S.here||!S.to)return '';const b=linkBase();if(!b)return '';return b+'#from='+encodeURIComponent(codeOf(S.here))+'&to='+encodeURIComponent(codeOf(S.to))+viaParam()+(S.noEsc?'&ne=1':'');}
 function updHandoff(){const el=$('handoff');if(!KIOSK||!S.route){el.hidden=true;return;}const u=handoffURL();el.hidden=false;
@@ -2524,7 +2524,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v121';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v122';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -3441,6 +3441,11 @@ if(!skip&&$('stage')){const nm=k=>(NODES[k].nKo||NODES[k].n||'').replace(/\s/g,'
      const nx=L.slice(0,4).map(n=>({id:byKo(n)})).filter(p=>p.id);if(nx.length>=4){items=nx;fromStats=true;if(w.isConnected)render();}}).catch(()=>{});}}catch(e){}
   setTimeout(()=>{if(!S.here&&!S.to)$('stage').appendChild(w);},700);}
 })();
+
+/* v122: 터치스크린 모드(?kiosk=코드)가 나중에 추가된 지점(안내데스크 1·2 등)에서도 작동하도록 */
+(function(){try{if(!KQ.has('kiosk')||KIOSK)return;const id=nodeByCode(KQ.get('kiosk'));if(!id)return;KIOSK=id;
+ document.body.classList.add('kiosk');document.body.classList.remove('big');['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,kTouch,{passive:true}));
+ if(!KQ.get('lang'))setLang('ko',true);setHere(KIOSK,'kiosk');showAll(0);kTouch();renderTrip();}catch(e){console.warn(e);}})();
 
 </script>
 </body>
