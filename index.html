@@ -2518,7 +2518,7 @@ if(false){
  const back=()=>{const q=new URLSearchParams(location.search);q.delete('admin');const qs=q.toString();location.replace(location.pathname+(qs?'?'+qs:'')+location.hash);};
  askGate66(()=>location.reload(),back);}
 /* 버전 표시 */
-const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v118';v.setAttribute('aria-hidden','true');st.appendChild(v);}
+const st=document.getElementById('stage');if(st){const v=document.createElement('div');v.className='ver66';v.textContent='v120';v.setAttribute('aria-hidden','true');st.appendChild(v);}
 })();
 </script>
 <script>
@@ -2741,7 +2741,7 @@ window.openAdmin67=function(t){tab=t||'s';if(!gateOK66()){askGate66(()=>window.o
 {const q=new URLSearchParams(location.search);document.body.classList.remove('admin');if(q.has('admin'))setTimeout(()=>window.openAdmin67('a'),350);}
 /* 맨 위 제목 5번 → 같은 창 */
 {const tt=document.querySelector('header.top .brand');let n=0,t0=0;
- if(tt)tt.addEventListener('click',e=>{e.stopImmediatePropagation();const now=Date.now();if(now-t0>3000)n=0;t0=now;n++;if(n>=5){n=0;window.openAdmin67('s');}},true);}
+ if(tt)tt.addEventListener('click',e=>{e.stopImmediatePropagation();const now=Date.now();if(now-t0>3000)n=0;t0=now;n++;if(n>=5){n=0;window.openAdmin67('s');return;}try{if(!document.querySelector('.cap67')||getComputedStyle(document.querySelector('.cap67')).opacity==='0'){resetAll(true);}}catch(x){}},true);tt.style.cursor='pointer';tt.title='누르면 처음 화면으로';}
 /* 시연에서 쓰는 예시 통계 (실제 기록은 불러오지 않음) */
 window.openStatsSample67=function(){skel();ov.hidden=false;document.body.classList.add('stats64');setTab('s');if(window.sample64)sample64();};
 
@@ -3315,6 +3315,114 @@ window.bestAz118=function(FH,el){try{if(!S.route||!S.route.length)return undefin
   return best;}catch(e){return undefined;}};
 /* 안내 중에는 공지 띠 숨김 */
 setInterval(()=>{const n=document.querySelector('.ntc100');if(!n)return;const hide=!!S.route||document.body.classList.contains('pay110on');if(hide)n.style.setProperty('display','none','important');else n.style.removeProperty('display');},300);
+})();
+
+/* v119: 여러 곳 경유 시 구간별 경로 색 · PC 공지 띠 가운데 */
+(function(){
+const LC=['#2563eb','#9333ea','#ea580c','#0d9488','#db2777','#65a30d'];
+let LK=null,LV=[];
+let ORD=[];
+function legs(rp){if(LK===rp)return LV;LK=rp;const v=S.vias||[];const pos=[];for(const id of v){let k=-1;for(let j=1;j<rp.length-1;j++)if(rp[j].id===id){k=j;break;}if(k>0)pos.push([k,id]);}
+  pos.sort((a,b)=>a[0]-b[0]);ORD=pos.map(p=>p[1]);const ks=[0,...pos.map(p=>p[0]),rp.length-1];
+  LV=[];for(let i=0;i<ks.length-1;i++)if(ks[i+1]>ks[i])LV.push([ks[i],ks[i+1]]);return LV;}
+function offR(runs,d){if(!d)return runs;return runs.map(r=>r.map((p,i)=>{const a=r[Math.max(0,i-1)],b=r[Math.min(r.length-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const L=Math.hypot(dx,dy)||1;return [p[0]-dy/L*d,p[1]+dx/L*d];}));}
+window.legColor119=i=>LC[i%LC.length];
+const _d=drawRouteFloor;
+drawRouteFloor=function(rp,fi,mode,ga){const L=legs(rp);if(L.length<2)return _d.apply(this,arguments);
+  const base=ctx.globalAlpha,rng=stepRange();ctx.lineJoin='round';ctx.lineCap='round';
+  const legOf=k=>{for(let i=0;i<L.length;i++)if(k>=L[i][0]&&k<L[i][1])return i;return L.length-1;};
+  if(mode==='ghost'){L.forEach((g,i)=>{const r=routeRuns(rp,fi,g[0],g[1]);if(!r.length)return;tracePath(r);ctx.globalAlpha=base*(ga||0.33);ctx.lineWidth=5*DPR;ctx.strokeStyle=LC[i%LC.length];ctx.stroke();});ctx.globalAlpha=base;return;}
+  let any=false;
+  const off=i=>(i-(L.length-1)/2)*6.5*DPR;
+  const RR=L.map((g,i)=>offR(routeRuns(rp,fi,g[0],g[1]),off(i)));
+  RR.forEach(r=>{if(!r.length)return;tracePath(r);ctx.lineWidth=12*DPR;ctx.strokeStyle=MAPC.casing;ctx.stroke();});
+  RR.forEach((r,i)=>{if(!r.length)return;tracePath(r);ctx.lineWidth=6*DPR;ctx.strokeStyle=rng?mix(LC[i%LC.length],DARK?'#1f2430':'#ffffff',0.55):LC[i%LC.length];ctx.stroke();});
+  if(!rng)RR.forEach(r=>{if(r.length)chevrons(r);});
+  if(rng){const i=legOf(rng[0]),cur=offR(routeRuns(rp,fi,rng[0],rng[1]),off(legOf(rng[0])));if(cur.length){tracePath(cur);ctx.lineWidth=16*DPR;ctx.strokeStyle=MAPC.casing;ctx.stroke();ctx.lineWidth=9*DPR;ctx.strokeStyle=LC[i%LC.length];ctx.stroke();chevrons(cur);}}
+};
+/* 색 범례 (경유지가 있을 때만) */
+const lg=document.createElement('div');lg.id='leg119';lg.hidden=true;$('stage').appendChild(lg);
+const st=document.createElement('style');st.textContent=`#leg119{position:absolute;left:12px;top:calc(var(--tripB,110px) + 44px);z-index:5;display:flex;flex-direction:column;gap:3px;background:var(--card);border-radius:11px;box-shadow:var(--shadow);padding:6px 9px;font-size:12px;font-weight:700;color:var(--ink);max-width:62%}
+#leg119 span{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#leg119 i{flex:none;width:18px;height:5px;border-radius:3px}
+body.big #leg119{font-size:15px}body.pay110on #leg119{display:none}`;document.head.appendChild(st);
+let lastSig='';
+setInterval(()=>{const v=S.vias||[];if(!S.route||!v.length||!S.to){lg.hidden=true;lastSig='';return;}
+  const stops=[...(ORD.length?ORD:v),S.to],sig=stops.join(',')+'|'+(typeof LANG!=='undefined'?LANG:'');if(sig!==lastSig){lastSig=sig;
+    lg.innerHTML=stops.map((id,i)=>`<span><i style="background:${LC[i%LC.length]}"></i>${i+1}. ${(NODES[id]&&(NODES[id].n||'')).replace(/\n/g,' ')}</span>`).join('');}
+  lg.hidden=false;},400);
+/* PC: 공지 띠를 화면 위 가운데로 */
+const wide=matchMedia('(min-width: 900px)');
+const st2=document.createElement('style');st2.textContent=`.ntc100.c119{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:9;margin:0!important;max-width:min(720px,60%);box-shadow:var(--shadow);padding:9px 16px;font-size:15px}`;document.head.appendChild(st2);
+function place(){const n=document.querySelector('.ntc100'),T=$('trip');if(!n||!T)return;if(wide.matches){if(n.parentElement!==$('stage')){$('stage').appendChild(n);}n.classList.add('c119');}else{if(n.parentElement!==T){T.insertBefore(n,T.firstChild);}n.classList.remove('c119');}}
+function fit(){const n=document.querySelector('.ntc100.c119'),T=$('trip'),st=$('stage');if(!n||!T||!st)return;const W=st.clientWidth,tr=T.offsetLeft+T.offsetWidth+12,room=W-2*tr;
+  if(room>=320){n.style.top='12px';n.style.maxWidth=room+'px';}else{n.style.top=(T.offsetTop+T.offsetHeight+56)+'px';n.style.maxWidth='min(720px,80%)';}}
+setInterval(fit,500);
+place();wide.addEventListener?wide.addEventListener('change',place):wide.addListener(place);
+})();
+
+/* v120: 디자인 다듬기 — ①출발·도착 물결 ②경로 빛 흐름 ③첫 화면 인사 카드 ④층 전환 애니메이션 ⑤병원 상징색 통일 */
+(function(){
+const RMx=()=>{try{return RM.matches;}catch(e){return false;}};
+/* ① 출발·도착 물결 (해당 층 위에만) */
+const _dl=drawLabels;
+drawLabels=function(FI){_dl.apply(this,arguments);if(RMx())return;
+  const t=performance.now()/1000;
+  for(const [id,col] of [[S.here,DARK?'#5b9bff':'#1d4ed8'],[S.to,DARK?'#4ade80':'#16a34a']]){if(!id||!NODES[id])continue;const n=NODES[id],fi=fIdx(n.f);if(fi!==FI||floorAlpha(fi)<1)continue;
+    const [x,y]=proj(n.x,n.y,fi);ctx.save();for(let k=0;k<2;k++){const ph=((t*0.55)+k*0.5)%1;ctx.beginPath();ctx.ellipse(x,y,(10+ph*34)*DPR,(10+ph*34)*DPR*Math.max(0.35,T.se||0.6),0,0,7);
+      ctx.strokeStyle=col;ctx.globalAlpha=0.55*(1-ph);ctx.lineWidth=2.4*DPR;ctx.stroke();}ctx.restore();}};
+/* ② 경로 위 빛 흐름 */
+const _ch=chevrons;
+chevrons=function(runs){_ch.apply(this,arguments);if(RMx())return;const now=performance.now()/1000;
+  ctx.save();ctx.lineCap='round';
+  for(const r of runs){let L=0;const seg=[];for(let i=1;i<r.length;i++){const l=Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]);seg.push(l);L+=l;}if(L<40*DPR)continue;
+    const span=70*DPR,cyc=L+span*2,head=((now*160*DPR)%cyc)-span;
+    const pt=d=>{d=Math.max(0,Math.min(L,d));for(let i=0;i<seg.length;i++){if(d<=seg[i]){const f=seg[i]?d/seg[i]:0;return [r[i][0]+(r[i+1][0]-r[i][0])*f,r[i][1]+(r[i+1][1]-r[i][1])*f];}d-=seg[i];}return r[r.length-1];};
+    for(let k=0;k<8;k++){const d0=head-span*k/8,d1=head-span*(k+1)/8;if(d0<0||d1>L)continue;const a=pt(d1),b=pt(d0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle='rgba(255,255,255,'+(0.75*(1-k/8))+')';ctx.lineWidth=(4.2-k*0.3)*DPR;ctx.stroke();}}
+  ctx.restore();};
+/* ④ 층 전환: 고른 층이 아래에서 부드럽게 떠오름 */
+let lastF=S.focus,anim={fi:null,t0:0};
+const _fa=floorAlpha;
+floorAlpha=function(fi){if(S.focus!==lastF){lastF=S.focus;if(S.focus!=null&&!RMx())anim={fi:S.focus,t0:performance.now()};}return _fa.apply(this,arguments);};
+const _pj=proj;
+proj=function(x,y,fi){const p=_pj(x,y,fi);if(anim.fi!=null&&fi===anim.fi){const e=Math.min(1,(performance.now()-anim.t0)/550);if(e>=1){anim.fi=null;}else{const k=1-Math.pow(1-e,3);p[1]+=(1-k)*46*DPR;}}return p;};
+/* ⑤ 병원 상징색 통일 */
+const st=document.createElement('style');st.textContent=`
+header.top{background:linear-gradient(120deg,var(--brand) 0%,#6a1532 100%)!important;box-shadow:0 2px 10px rgba(80,10,35,.25)}
+#gNext{background:var(--brand)!important}
+.trip,.guide,#pay110,#leg119,.ntc100.c119{border:1px solid var(--line)}
+.trip{border-radius:18px}.guide{border-radius:20px}
+#escT,#qa62 button{border-radius:12px!important}
+#qa62 button[data-a=first]{background:var(--brand)!important;color:#fff!important}
+.pill.spd100{border-color:var(--brand-soft)}
+/* ③ 첫 화면 인사 카드 */
+#wel120{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(20,10,16,.28);backdrop-filter:blur(2px);animation:fin120 .35s ease-out}
+@keyframes fin120{from{opacity:0}to{opacity:1}}
+#wel120 .cd{width:min(360px,calc(100% - 40px));background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.3);animation:up120 .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes up120{from{transform:translateY(24px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+#wel120 .hd{background:linear-gradient(120deg,var(--brand),#6a1532);color:#fff;padding:18px 20px 16px}
+#wel120 .hd small{display:block;opacity:.85;font-size:12.5px;font-weight:600}#wel120 .hd b{display:block;font-size:22px;margin-top:3px}
+#wel120 .bd{padding:14px 14px 10px;display:flex;flex-direction:column;gap:8px}
+#wel120 .bd button{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;font-size:15.5px;font-weight:700;text-align:left;cursor:pointer}
+#wel120 .bd button i{font-style:normal;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--brand-soft);font-size:18px;flex:none}
+#wel120 .bd button small{display:block;font-size:12px;color:var(--sub);font-weight:600}
+#wel120 .ft{display:flex;gap:8px;padding:0 14px 14px}#wel120 .ft button{flex:1;border:0;border-radius:12px;padding:11px;font:inherit;font-weight:800;cursor:pointer}
+#wel120 .ft .s{background:var(--brand);color:#fff}#wel120 .ft .c{background:var(--paper);color:var(--sub)}
+body.big #wel120 .bd button{font-size:18px}`;document.head.appendChild(st);
+const q=new URLSearchParams(location.search);
+const skip=location.hash||q.has('demo')||q.has('kiosk')||q.has('admin')||q.has('stats')||q.has('from')||q.has('to')||(()=>{try{return sessionStorage.getItem('wel120');}catch(e){return null;}})();
+if(!skip&&$('stage')){const nm=k=>(NODES[k].nKo||NODES[k].n||'').replace(/\s/g,'');const byKo=n=>{n=n.replace(/\s/g,'');const ks=Object.keys(NODES).filter(k=>!NODES[k].hide&&!/^[DE]_/.test(k));return ks.find(k=>nm(k)===n)||ks.find(k=>nm(k).includes(n));};
+  const LI_=(()=>{try{return Math.max(0,LI());}catch(e){return 0;}})();
+  const TX=[['고려대학교 안암병원','어디로 가시나요?','자주 찾는 곳','직접 검색하기','닫기'],['Korea University Anam Hospital','Where are you going?','Popular places','Search','Close'],['高丽大学安岩医院','您要去哪里？','常去的地方','直接搜索','关闭'],['高麗大学安岩病院','どちらへ行かれますか？','よく行く場所','検索する','閉じる'],['Больница Анам','Куда вы идёте?','Популярные места','Поиск','Закрыть'],['Анам эмнэлэг','Хаашаа явах вэ?','Түгээмэл газрууд','Хайх','Хаах']][LI_]||[];
+  const PL=[['💳','원무통합창구','접수 · 수납','원무팀'],['🩸','B관 1채혈실','피 검사'],['💊','원내약국','약 받는 곳']].map(p=>[p[0],byKo(p[1]),p[2],p[3]]).filter(p=>p[1]);
+  const w=document.createElement('div');w.id='wel120';w.setAttribute('role','dialog');w.setAttribute('aria-label',TX[1]);
+  w.innerHTML=`<div class="cd"><div class="hd"><small>${TX[0]}</small><b>${TX[1]}</b></div><div class="bd">${PL.map(p=>`<button type="button" data-id="${p[1]}"><i>${p[0]}</i><span>${LI_||!p[3]?(NODES[p[1]].n||'').replace(/\n/g,' '):p[3]}<small>${LI_?'':p[2]}</small></span></button>`).join('')}</div>
+   <div class="ft"><button type="button" class="s">🔎 ${TX[3]}</button><button type="button" class="c">${TX[4]}</button></div></div>`;
+  const close=()=>{w.remove();try{sessionStorage.setItem('wel120','1');}catch(e){}};
+  w.addEventListener('click',e=>{if(e.target===w)close();});
+  w.querySelectorAll('.bd button').forEach(b=>b.onclick=()=>{close();setTo(b.dataset.id);});
+  w.querySelector('.s').onclick=()=>{close();setTimeout(()=>{const f=$('toQ');if(f)f.focus();},50);};
+  w.querySelector('.c').onclick=close;
+  setTimeout(()=>{if(!S.here&&!S.to)$('stage').appendChild(w);},700);}
 })();
 
 </script>
